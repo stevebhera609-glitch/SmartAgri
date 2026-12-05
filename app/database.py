@@ -210,6 +210,29 @@ def init_db(app):
                 WHERE NOT EXISTS (SELECT 1 FROM crop_inputs WHERE crop_name=? AND input_name=?)""",
                 (crop_name,input_name,qty,unit,source,notes,crop_name,input_name))
 
+             # Automatically seed all crop input requirements.
+        # Existing records and supplier prices are never overwritten.
+        from seed_crop_inputs import CROP_INPUTS
+
+        for crop, input_name, qty, unit, source, source_url, notes in CROP_INPUTS:
+            db.execute("""
+                INSERT INTO crop_inputs (
+                    crop_name, input_name, quantity_per_hectare, unit,
+                    unit_price, price_source, price_date,
+                    agronomic_source, notes, verified
+                )
+                SELECT ?, ?, ?, ?, 0, 'No supplier price recorded',
+                       NULL, ?, ?, 0
+                WHERE NOT EXISTS (
+                    SELECT 1 FROM crop_inputs
+                    WHERE crop_name = ? AND input_name = ?
+                )
+            """, (
+                crop, input_name, qty, unit,
+                f"{source} | {source_url}",
+                notes, crop, input_name
+            ))
+     
         db.execute("CREATE INDEX IF NOT EXISTS idx_produce_listings_crop ON produce_listings(crop_name,status)")
         db.execute("CREATE INDEX IF NOT EXISTS idx_market_prices_input ON input_market_prices(input_name,currency)")
         db.execute("CREATE INDEX IF NOT EXISTS idx_health_reports_date ON crop_health_reports(created_at)")
