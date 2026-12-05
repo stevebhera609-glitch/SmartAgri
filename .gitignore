@@ -1,0 +1,16 @@
+.env
+.env.*
+!.env.example
+instance/
+*.db
+*.sqlite
+*.sqlite3
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+*.log
+SmartAgri_Replacement_Pack/
+SmartAgri_Replacement_Pack.zip
+.vscode/

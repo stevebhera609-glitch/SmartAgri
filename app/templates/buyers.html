@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartAgri | Global Buyer Market</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f7f4;
+            margin: 0;
+            color: #263238;
+        }
+
+        header {
+            background: #245c38;
+            color: white;
+            padding: 25px;
+            text-align: center;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 1100px;
+            margin: 30px auto;
+        }
+
+        section {
+            background: white;
+            padding: 25px;
+            margin-bottom: 25px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,.08);
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 11px;
+            margin: 8px 0 16px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            box-sizing: border-box;
+        }
+
+        button {
+            background: #245c38;
+            color: white;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #174329;
+        }
+
+        .buyer-card {
+            border: 1px solid #ddd;
+            padding: 18px;
+            margin-bottom: 15px;
+            border-radius: 6px;
+        }
+
+        .notice {
+            background: #fff3cd;
+            padding: 15px;
+            border-radius: 5px;
+        }
+
+        .unverified {
+            color: #a65b00;
+            font-weight: bold;
+        }
+
+        .verified {
+            color: #16803c;
+            font-weight: bold;
+        }
+
+        .message {
+            background: #e8f5e9;
+            padding: 12px;
+            margin-bottom: 15px;
+            border-radius: 5px;
+        }
+
+        a {
+            color: #245c38;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>SmartAgri Global Buyer Market</h1>
+    <p>Connecting agricultural producers with potential international buyers.</p>
+</header>
+
+<main class="container">
+
+    {% with messages = get_flashed_messages() %}
+        {% for message in messages %}
+            <div class="message">{{ message }}</div>
+        {% endfor %}
+    {% endwith %}
+
+    <section>
+        <h2>Buyer Information and Verification</h2>
+
+        <div class="notice">
+            Buyer profiles represent potential commercial leads.
+            A registered organisation is not automatically a confirmed
+            purchaser. Active procurement requires supporting evidence.
+            Independently verify all organisations before conducting business.
+        </div>
+    </section>
+
+    <section>
+        <h2>Register a Potential Buyer Organisation</h2>
+
+        <form method="POST" action="{{ url_for('buyer_matching') }}">
+
+            <h3>1. Organisation Information</h3>
+
+            <label>Organisation Name *</label>
+            <input type="text" name="buyer_name" required>
+
+            <label>Country *</label>
+            <input type="text" name="country" required>
+
+            <label>Organisation Type</label>
+            <select name="organisation_type">
+                <option value="">Select type</option>
+                <option>Grain miller</option>
+                <option>Food processor</option>
+                <option>Agricultural importer</option>
+                <option>Commodity trader</option>
+                <option>Agricultural wholesaler</option>
+                <option>Feed manufacturer</option>
+                <option>Exporter</option>
+                <option>Other</option>
+            </select>
+
+            <label>City / Operating Location</label>
+            <input type="text" name="location">
+
+            <h3>2. Agricultural Requirements</h3>
+
+            <label>Primary Crop Required *</label>
+            <select name="crop_required" required>
+                <option value="">Select crop</option>
+                <option>Maize</option>
+                <option>Sorghum</option>
+                <option>Pearl Millet</option>
+                <option>Finger Millet</option>
+                <option>Groundnuts</option>
+                <option>Cowpeas</option>
+                <option>Soybeans</option>
+                <option>Sunflower</option>
+                <option>Bambara Nuts</option>
+            </select>
+
+            <label>Other Crops Handled</label>
+            <input type="text" name="crops_handled"
+                   placeholder="Maize, Sorghum, Soybeans">
+
+            <label>Quantity Required</label>
+            <input type="number" name="quantity_required"
+                   min="0.01" step="any">
+
+            <label>Quantity Unit</label>
+            <select name="unit">
+                <option value="tonnes">Tonnes</option>
+                <option value="kg">Kilograms</option>
+            </select>
+
+            <h3>3. Public Contact Information</h3>
+
+            <label>Official Website</label>
+            <input type="url" name="website"
+                   placeholder="https://organisation.com">
+
+            <label>Business Email</label>
+            <input type="email" name="email">
+
+            <label>Business Telephone</label>
+            <input type="tel" name="phone">
+
+            <label>Other Contact Information</label>
+            <textarea name="contact_details" rows="3"></textarea>
+
+            <h3>4. Evidence and Procurement Status</h3>
+
+            <label>Information Source *</label>
+            <input type="text" name="source" required
+                   placeholder="Official website, company report, etc.">
+
+            <label>Source URL</label>
+            <input type="url" name="source_url">
+
+            <label>Procurement Status</label>
+            <select name="procurement_status">
+                <option value="Unconfirmed">Unconfirmed</option>
+                <option value="Potential procurement">Potential procurement</option>
+            </select>
+
+            <label>Verification / Evidence Notes</label>
+            <textarea name="verification_notes" rows="4"></textarea>
+
+            <button type="submit">Register Organisation</button>
+
+        </form>
+    </section>
+
+    <section>
+        <h2>Find Buyers for Your Crop</h2>
+
+        <form method="GET" action="{{ url_for('buyer_matching') }}">
+
+            <label>Select Crop</label>
+
+            <select name="crop_name" required>
+                <option value="">Select crop</option>
+                <option>Maize</option>
+                <option>Sorghum</option>
+                <option>Pearl Millet</option>
+                <option>Finger Millet</option>
+                <option>Groundnuts</option>
+                <option>Cowpeas</option>
+                <option>Soybeans</option>
+                <option>Sunflower</option>
+            </select>
+
+            <button type="submit">Find Matching Buyers</button>
+        </form>
+
+        {% if crop_name %}
+
+            <h3>Matching Buyers: {{ crop_name }}</h3>
+
+            {% if matched_buyers %}
+
+                {% for buyer in matched_buyers %}
+
+                    <div class="buyer-card">
+                        <h3>{{ buyer['buyer_name'] }}</h3>
+
+                        <p><strong>Country:</strong> {{ buyer['country'] }}</p>
+                        <p><strong>Location:</strong> {{ buyer['location'] or "Not provided" }}</p>
+                        <p><strong>Organisation:</strong> {{ buyer['organisation_type'] or "Not specified" }}</p>
+                        <p><strong>Crop:</strong> {{ buyer['crop_required'] }}</p>
+                        <p><strong>Quantity:</strong> {{ buyer['quantity_required'] or "Not specified" }} {{ buyer['unit'] }}</p>
+
+                        <p><strong>Website:</strong>
+                            {% if buyer['website'] %}
+                                <a href="{{ buyer['website'] }}" target="_blank" rel="noopener">Official Website</a>
+                            {% else %}
+                                Not provided
+                            {% endif %}
+                        </p>
+
+                        <p><strong>Email:</strong> {{ buyer['email'] or "Not provided" }}</p>
+                        <p><strong>Telephone:</strong> {{ buyer['phone'] or "Not provided" }}</p>
+
+                        <p><strong>Procurement:</strong>
+                            {{ buyer['procurement_status'] or "Unconfirmed" }}
+                        </p>
+
+                        <p><strong>Verification:</strong>
+                            {% if buyer['verified'] %}
+                                <span class="verified">Verified</span>
+                            {% else %}
+                                <span class="unverified">Unverified</span>
+                            {% endif %}
+                        </p>
+
+                        <p><strong>Evidence:</strong> {{ buyer['verification_notes'] or "No evidence notes recorded" }}</p>
+                    </div>
+
+                {% endfor %}
+
+            {% else %}
+                <p>No potential buyers currently match this crop.</p>
+            {% endif %}
+
+        {% endif %}
+    </section>
+
+    <section>
+        <h2>Registered Buyer Directory</h2>
+
+        {% if buyers %}
+
+            {% for buyer in buyers %}
+
+                <div class="buyer-card">
+
+                    <h3>{{ buyer['buyer_name'] }}</h3>
+
+                    <p><strong>Country:</strong> {{ buyer['country'] }}</p>
+                    <p><strong>Location:</strong> {{ buyer['location'] or "Not provided" }}</p>
+                    <p><strong>Organisation Type:</strong> {{ buyer['organisation_type'] or "Not specified" }}</p>
+                    <p><strong>Primary Crop:</strong> {{ buyer['crop_required'] }}</p>
+                    <p><strong>Other Crops:</strong> {{ buyer['crops_handled'] or "Not specified" }}</p>
+                    <p><strong>Quantity:</strong> {{ buyer['quantity_required'] or "Not specified" }} {{ buyer['unit'] }}</p>
+
+                    <p><strong>Website:</strong>
+                        {% if buyer['website'] %}
+                            <a href="{{ buyer['website'] }}" target="_blank" rel="noopener">Official Website</a>
+                        {% else %}
+                            Not provided
+                        {% endif %}
+                    </p>
+
+                    <p><strong>Email:</strong> {{ buyer['email'] or "Not provided" }}</p>
+                    <p><strong>Telephone:</strong> {{ buyer['phone'] or "Not provided" }}</p>
+
+                    <p><strong>Procurement Status:</strong>
+                        {{ buyer['procurement_status'] or "Unconfirmed" }}
+                    </p>
+
+                    <p><strong>Verification:</strong>
+                        {% if buyer['verified'] %}
+                            <span class="verified">Verified</span>
+                        {% else %}
+                            <span class="unverified">Unverified</span>
+                        {% endif %}
+                    </p>
+
+                    <p><strong>Information Source:</strong> {{ buyer['source'] }}</p>
+
+                    <p><strong>Evidence:</strong>
+                        {{ buyer['verification_notes'] or "No evidence notes recorded" }}
+                    </p>
+
+                    <p><strong>Last Checked:</strong>
+                        {{ buyer['last_checked'] or "Not recorded" }}
+                    </p>
+
+                </div>
+
+            {% endfor %}
+
+        {% else %}
+            <p>No buyer organisations have been registered yet.</p>
+        {% endif %}
+
+    </section>
+
+    <p><a href="{{ url_for('home') }}">← Return to Dashboard</a></p>
+
+</main>
+
+</body>
+</html>

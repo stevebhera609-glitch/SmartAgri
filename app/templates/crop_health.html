@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>SmartAgri | Crop Health Watch</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <header>
+        <h1>SmartAgri</h1>
+
+        <nav>
+            <a href="{{ url_for('home') }}">Dashboard</a>
+            <a href="{{ url_for('farmers') }}">Farmers</a>
+            <a href="{{ url_for('crop_advisor') }}">Crop Advisor</a>
+            <a href="{{ url_for('crop_budget') }}">Crop Budget</a>
+            <a href="{{ url_for('weather') }}">Weather</a>
+        </nav>
+    </header>
+
+    <main>
+
+        <h2>Crop Health Watch</h2>
+
+        <p>
+            Report crop health problems, receive preliminary
+            guidance and monitor reported farming problems.
+        </p>
+
+
+        <!-- FLASH MESSAGES -->
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+
+            {% if messages %}
+
+                {% for category, message in messages %}
+
+                    <p class="flash-message">
+                        {{ message }}
+                    </p>
+
+                {% endfor %}
+
+            {% endif %}
+
+        {% endwith %}
+
+
+        <!-- REPORT FORM -->
+
+        <section>
+
+            <h3>Submit a Crop Health Report</h3>
+
+            <form method="POST">
+
+                <label for="farmer_id">
+                    Select Registered Farmer
+                </label>
+
+                <select name="farmer_id" id="farmer_id" required>
+
+                    <option value="">Choose a farmer</option>
+
+                    {% for farmer in farmers %}
+
+                        <option value="{{ farmer.id }}">
+                            {{ farmer.full_name }}
+                        </option>
+
+                    {% endfor %}
+
+                </select>
+
+
+                <label for="crop_name">
+                    Crop Name
+                </label>
+
+                <input
+                    type="text"
+                    name="crop_name"
+                    id="crop_name"
+                    placeholder="e.g. Maize, Sorghum, Tobacco"
+                    required
+                >
+
+
+                <label for="location">
+                    Farm Location
+                </label>
+
+                <input
+                    type="text"
+                    name="location"
+                    id="location"
+                    placeholder="e.g. Chitungwiza"
+                    required
+                >
+
+
+                <label for="symptoms">
+                    Describe the Symptoms
+                </label>
+
+                <textarea
+                    name="symptoms"
+                    id="symptoms"
+                    rows="5"
+                    placeholder="Describe what you have observed on your crops..."
+                    required
+                ></textarea>
+
+
+                <label for="severity">
+                    Problem Severity
+                </label>
+
+                <select name="severity" id="severity" required>
+
+                    <option value="">Select severity</option>
+
+                    <option value="Low">Low</option>
+
+                    <option value="Moderate">Moderate</option>
+
+                    <option value="High">High</option>
+
+                </select>
+
+
+                <button type="submit">
+                    Submit Crop Health Report
+                </button>
+
+            </form>
+        </section>
+
+
+        <!-- EARLY WARNING AND OUTBREAK DETECTION -->
+
+        <section>
+
+            <h3>Early Warning & Outbreak Detection</h3>
+
+            <p>
+                SmartAgri monitors crop health reports to identify
+                possible outbreaks affecting multiple farmers
+                within the same location.
+            </p>
+
+            {% if outbreak_alerts %}
+
+                {% for alert in outbreak_alerts %}
+
+                    <div class="flash-message">
+
+                        <h4>Potential Outbreak Warning</h4>
+
+                        <p>
+                            <strong>Crop:</strong>
+                            {{ alert.crop_name }}
+                        </p>
+
+                        <p>
+                            <strong>Location:</strong>
+                            {{ alert.location }}
+                        </p>
+
+                        <p>
+                            <strong>Similar symptoms:</strong>
+                            {{ alert.symptom_category }}
+                        </p>
+
+                        <p>
+                            <strong>Farmers affected:</strong>
+                            {{ alert.farmer_count }}
+                        </p>
+
+                        <p>
+                            <strong>Reports received:</strong>
+                            {{ alert.report_count }}
+                        </p>
+
+                        <p>
+                            <strong>Highest reported severity:</strong>
+                            {{ alert.severity }}
+                        </p>
+
+                        <p>
+                            {{ alert.warning }}
+                        </p>
+
+                    </div>
+
+                {% endfor %}
+
+            {% else %}
+
+                <p>
+                    No potential outbreak patterns have been detected
+                    from recent farmer reports.
+                </p>
+
+            {% endif %}
+
+            <p>
+                <strong>Note:</strong> These warnings are generated
+                from reported symptom patterns. They do not confirm
+                the presence of a disease.
+            </p>
+
+        </section>
+
+
+        <!-- REPORT HISTORY -->
+               <section>
+
+            <h3>Crop Health Report History</h3>
+
+            {% if reports %}
+
+                <div style="overflow-x:auto;">
+
+                    <table>
+
+                        <thead>
+
+                            <tr>
+                                <th>Farmer</th>
+                                <th>Crop</th>
+                                <th>Location</th>
+                                <th>Symptoms</th>
+                                <th>Severity</th>
+                                <th>Guidance</th>
+                                <th>Date Reported</th>
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            {% for report in reports %}
+
+                                <tr>
+
+                                    <td>
+                                        {{ report.farmer_name or "Unknown farmer" }}
+                                    </td>
+
+                                    <td>
+                                        {{ report.crop_name }}
+                                    </td>
+
+                                    <td>
+                                        {{ report.location }}
+                                    </td>
+
+                                    <td>
+                                        {{ report.symptoms }}
+                                    </td>
+
+                                    <td>
+                                        {{ report.severity }}
+                                    </td>
+
+                                    <td>
+                                        {{ report.guidance }}
+                                    </td>
+
+                                    <td>
+                                        {{ report.created_at }}
+                                    </td>
+
+                                </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            {% else %}
+
+                <p>
+                    No crop health reports have been submitted yet.
+                </p>
+
+            {% endif %}
+
+        </section>
+
+
+        <!-- IMPORTANT INFORMATION -->
+
+        <section>
+
+            <h3>Important Information</h3>
+
+            <p>
+                SmartAgri provides preliminary guidance based
+                on reported crop symptoms. This guidance is not
+                a confirmed disease diagnosis.
+            </p>
+
+            <p>
+                Farmers should seek assistance from qualified
+                agricultural extension officers when symptoms
+                are severe, spreading or persistent.
+            </p>
+
+        </section>
+
+    </main>
+
+</body>
+
+</html>

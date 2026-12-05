@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{{ crop.crop_name }} | SmartAgri</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+<header>
+    <h1>SmartAgri</h1>
+    <p>Agricultural Intelligence and Farm Profitability System</p>
+</header>
+
+<main class="container">
+
+    <h2>{{ crop.crop_name }}</h2>
+
+    <p>
+        Explore the available agricultural information
+        for this crop.
+    </p>
+
+    <section class="card">
+
+        <h3>General Information</h3>
+
+        <p>
+            <strong>Crop Category:</strong>
+            {{ crop.crop_type }}
+        </p>
+
+        <p>
+            <strong>Description:</strong>
+            {{ crop.description }}
+        </p>
+
+    </section>
+
+
+    <section class="card">
+
+        <h3>Growing Requirements</h3>
+
+        <p>
+            <strong>Suitable Natural Regions:</strong>
+            {{ crop.suitable_regions }}
+        </p>
+
+        <p>
+            <strong>Water Requirement:</strong>
+            {{ crop.water_requirement }}
+        </p>
+
+        <p>
+            <strong>Suitable Soil Types:</strong>
+            {{ crop.suitable_soils }}
+        </p>
+
+        <p>
+            <strong>Soil Information:</strong>
+            {{ crop.soil_notes }}
+        </p>
+
+    </section>
+
+
+    <section class="card">
+
+        <h3>Information Source</h3>
+
+        <p>
+            {{ crop.information_source }}
+        </p>
+
+    </section>
+
+
+    <br>
+
+    <a href="{{ url_for('crop_explorer') }}">
+        Back to Crop Explorer
+    </a>
+
+    <br><br>
+
+    <a href="{{ url_for('crop_advisor') }}">
+        Check Crop Suitability
+    </a>
+
+</main>
+
+</body>
+</html>

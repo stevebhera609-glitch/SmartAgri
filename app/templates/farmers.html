@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Registered Farmers | SmartAgri</title>
+
+    <link rel="stylesheet"
+    href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+<header>
+    <h1>SmartAgri</h1>
+    <p>Registered Farmers</p>
+</header>
+
+<main>
+
+    <h2>Farmer Directory</h2>
+
+    {% with messages = get_flashed_messages() %}
+        {% for message in messages %}
+            <p>{{ message }}</p>
+        {% endfor %}
+    {% endwith %}
+
+    <p>Total registered farmers: {{ farmers|length }}</p>
+
+    <table border="1" cellpadding="10">
+
+        <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Phone</th>
+            <th>Location</th>
+            <th>Farm Size (ha)</th>
+            <th>Experience (years)</th>
+        </tr>
+
+        {% for farmer in farmers %}
+
+        <tr>
+            <td>{{ farmer.id }}</td>
+            <td>{{ farmer.full_name }}</td>
+            <td>{{ farmer.phone }}</td>
+            <td>{{ farmer.location }}</td>
+            <td>{{ farmer.farm_size }}</td>
+            <td>{{ farmer.experience }}</td>
+        </tr>
+
+        {% endfor %}
+
+    </table>
+
+    <br>
+
+    <a href="{{ url_for('register_farmer') }}">
+        Register Another Farmer
+    </a>
+
+    <br><br>
+
+    <a href="{{ url_for('home') }}">Back to Dashboard</a>
+
+</main>
+
+</body>
+</html>

@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Crop Explorer | SmartAgri</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+<header>
+    <h1>SmartAgri</h1>
+    <p>Agricultural Intelligence and Farm Profitability System</p>
+</header>
+
+<main class="container">
+
+    <h2>Crop Explorer</h2>
+
+    <p>
+        Explore available crops and discover their growing
+        requirements, suitable farming regions and soil preferences.
+    </p>
+
+    <!-- CROP SEARCH -->
+
+    <section class="card">
+
+        <h3>Find a Crop</h3>
+
+        <form method="GET">
+
+            <label for="search">Search by crop name</label>
+
+            <input
+                type="text"
+                id="search"
+                name="search"
+                placeholder="e.g. Maize, Sorghum, Soybeans"
+                value="{{ search_term }}"
+            >
+
+            <br><br>
+
+            <label for="type">Crop Category</label>
+
+            <select id="type" name="type">
+
+                {% for category in crop_types %}
+
+                    <option
+                        value="{{ category }}"
+                        {% if selected_type == category %}selected{% endif %}
+                    >
+                        {{ category }}
+                    </option>
+
+                {% endfor %}
+
+            </select>
+
+            <br><br>
+
+            <button type="submit">
+                Search Crops
+            </button>
+
+            <a href="{{ url_for('crop_explorer') }}">
+                Clear Search
+            </a>
+
+        </form>
+
+    </section>
+
+
+    <!-- CROP RESULTS -->
+
+    <section>
+
+        <h2>Available Crops</h2>
+
+        <p>
+            {{ crops|length }} crop(s) found.
+        </p>
+
+        {% if crops %}
+
+            {% for crop in crops %}
+
+                <div class="card">
+
+                    <h3>{{ crop.crop_name }}</h3>
+
+                    <p>
+                        <strong>Category:</strong>
+                        {{ crop.crop_type }}
+                    </p>
+
+                    <p>
+                        <strong>Water Requirement:</strong>
+                        {{ crop.water_requirement }}
+                    </p>
+
+                    <p>
+                        <strong>Suitable Regions:</strong>
+                        {{ crop.suitable_regions }}
+                    </p>
+
+                    <p>
+                        {{ crop.description }}
+                    </p>
+
+                    <a href="{{ url_for('crop_details', crop_id=crop.id) }}">
+                        Explore Crop Details
+                    </a>
+
+                </div>
+
+            {% endfor %}
+
+        {% else %}
+
+            <p>
+                No crops matched your search.
+                Try another crop name or category.
+            </p>
+
+        {% endif %}
+
+    </section>
+
+    <br>
+
+    <a href="{{ url_for('home') }}">
+        Back to Dashboard
+    </a>
+
+</main>
+
+</body>
+</html>

@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>SmartAgri | Market Intelligence</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+
+        .market-container {
+            max-width: 1150px;
+            margin: 30px auto;
+            padding: 20px;
+        }
+
+        .market-header {
+            margin-bottom: 25px;
+        }
+
+        .market-header h1 {
+            font-size: 30px;
+            margin-bottom: 8px;
+        }
+
+        .market-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 18px;
+            margin-bottom: 30px;
+        }
+
+        .market-card {
+            background: white;
+            padding: 22px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        }
+
+        .market-card h3 {
+            font-size: 15px;
+            margin-bottom: 12px;
+        }
+
+        .market-card p {
+            font-size: 28px;
+            font-weight: bold;
+        }
+
+        .market-section {
+            background: white;
+            padding: 25px;
+            margin-bottom: 25px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        }
+
+        .market-form {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 18px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            margin-bottom: 7px;
+            font-weight: bold;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            padding: 11px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 14px;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .form-group textarea {
+            min-height: 90px;
+            resize: vertical;
+        }
+
+        .full-width {
+            grid-column: 1 / -1;
+        }
+
+        .market-button {
+            padding: 12px 20px;
+            background: #247a43;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 15px;
+        }
+
+        .market-button:hover {
+            background: #185b30;
+        }
+
+        .report-card {
+            border: 1px solid #ddd;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 18px;
+        }
+
+        .report-card h3 {
+            margin-top: 0;
+        }
+
+        .report-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 12px;
+            margin: 15px 0;
+        }
+
+        .report-details div {
+            background: #f5f7f5;
+            padding: 12px;
+            border-radius: 6px;
+        }
+
+        .analysis-box {
+            background: #eaf5ec;
+            border-left: 5px solid #247a43;
+            padding: 15px;
+            margin-top: 15px;
+        }
+
+        .flash-message {
+            background: #eaf5ec;
+            color: #185b30;
+            padding: 12px;
+            margin-bottom: 15px;
+            border-radius: 6px;
+        }
+
+        .warning-box {
+            background: #fff6df;
+            border-left: 5px solid #e0a52b;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-top: 20px;
+            text-decoration: none;
+        }
+
+        @media (max-width: 650px) {
+
+            .market-form {
+                grid-template-columns: 1fr;
+            }
+
+            .full-width {
+                grid-column: auto;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+    <div class="market-container">
+
+        <header class="market-header">
+
+            <h1>Global Market Intelligence</h1>
+
+            <p>
+                Analyse agricultural markets, monitor demand and supply,
+                and identify potential selling opportunities.
+            </p>
+
+        </header>
+
+
+        <!-- NOTIFICATION MESSAGES -->
+
+        {% with messages = get_flashed_messages() %}
+
+            {% for message in messages %}
+
+                <div class="flash-message">
+                    {{ message }}
+                </div>
+
+            {% endfor %}
+
+        {% endwith %}
+
+
+        <!-- DATA ACCURACY NOTICE -->
+
+        <div class="warning-box">
+
+            <strong>Market information notice</strong>
+
+            <p>
+                Market reports are based on information entered into
+                SmartAgri. Always check the stated source and date.
+                Demonstration data must not be treated as verified
+                market prices or confirmed buyer demand.
+            </p>
+
+        </div>
+
+
+        <!-- MARKET STATISTICS -->
+
+        <h2>Market Overview</h2>
+
+        <div class="market-grid">
+
+            <div class="market-card">
+
+                <h3>Total Market Reports</h3>
+
+                <p>{{ dashboard.total_reports }}</p>
+
+            </div>
+
+
+            <div class="market-card">
+
+                <h3>High-Demand Reports</h3>
+
+                <p>{{ dashboard.high_demand }}</p>
+
+            </div>
+
+
+            <div class="market-card">
+
+                <h3>Potential Opportunities</h3>
+
+                <p>{{ dashboard.potential_opportunities }}</p>
+
+            </div>
+
+
+            <div class="market-card">
+
+                <h3>Potential Supply Risks</h3>
+
+                <p>{{ dashboard.potential_risks }}</p>
+
+            </div>
+
+        </div>
+
+
+        <!-- ADD MARKET REPORT -->
+
+        <section class="market-section">
+
+            <h2>Add Market Report</h2>
+
+            <p>
+                Enter information obtained from a market research
+                source, supplier, buyer or official market publication.
+            </p>
+
+            <form method="POST"
+                  action="{{ url_for('market_intelligence') }}"
+                  class="market-form">
+
+
+                <div class="form-group">
+
+                    <label for="crop_name">Crop Name</label>
+
+                    <input
+                        type="text"
+                        id="crop_name"
+                        name="crop_name"
+                        placeholder="e.g. Sorghum"
+                        required
+                    >
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label for="market">Market / Country</label>
+
+                    <input
+                        type="text"
+                        id="market"
+                        name="market"
+                        placeholder="e.g. Zimbabwe, South Africa"
+                        required
+                    >
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label for="demand_level">Demand Level</label>
+
+                    <select id="demand_level"
+                            name="demand_level"
+                            required>
+
+                        <option value="">Select demand</option>
+
+                        <option value="Low">Low</option>
+
+                        <option value="Medium">Medium</option>
+
+                        <option value="High">High</option>
+
+                    </select>
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label for="supply_level">Supply Level</label>
+
+                    <select id="supply_level"
+                            name="supply_level"
+                            required>
+
+                        <option value="">Select supply</option>
+
+                        <option value="Low">Low</option>
+
+                        <option value="Medium">Medium</option>
+
+                        <option value="High">High</option>
+
+                    </select>
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label for="price">Market Price (Optional)</label>
+
+                    <input
+                        type="number"
+                        id="price"
+                        name="price"
+                        min="0"
+                        step="any"
+                        placeholder="Enter price"
+                    >
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label for="currency">Currency</label>
+
+                    <select id="currency"
+                            name="currency"
+                            required>
+
+                        <option value="USD">USD</option>
+
+                        <option value="ZAR">ZAR</option>
+
+                        <option value="ZWL">ZWL</option>
+
+                        <option value="BWP">BWP</option>
+
+                        <option value="EUR">EUR</option>
+
+                    </select>
+
+                </div>
+
+
+                <div class="form-group full-width">
+
+                    <label for="opportunity">
+                        Potential Market Opportunity
+                    </label>
+
+                    <textarea
+                        id="opportunity"
+                        name="opportunity"
+                        placeholder="Describe the potential opportunity..."
+                        required
+                    ></textarea>
+
+                </div>
+
+
+                <div class="form-group full-width">
+
+                    <label for="risk">Market Risks</label>
+
+                    <textarea
+                        id="risk"
+                        name="risk"
+                        placeholder="Describe possible market risks..."
+                        required
+                    ></textarea>
+
+                </div>
+
+
+                <div class="form-group full-width">
+
+                    <label for="source">Information Source</label>
+
+                    <input
+                        type="text"
+                        id="source"
+                        name="source"
+                        placeholder="e.g. Demonstration data, official market report"
+                        required
+                    >
+
+                </div>
+
+
+                <div class="full-width">
+
+                    <button type="submit" class="market-button">
+                        Save Market Report
+                    </button>
+
+                </div>
+
+
+            </form>
+
+        </section>
+
+
+        <!-- MARKET REPORTS -->
+
+        <section class="market-section">
+
+            <h2>Available Market Reports</h2>
+
+            {% if reports %}
+
+                {% for item in reports %}
+
+                    <div class="report-card">
+
+                        <h3>
+                            {{ item.report["crop_name"] }}
+                            — {{ item.report["market"] }}
+                        </h3>
+
+
+                        <div class="report-details">
+
+                            <div>
+
+                                <strong>Demand</strong>
+
+                                <p>
+                                    {{ item.report["demand_level"] }}
+                                </p>
+
+                            </div>
+
+
+                            <div>
+
+                                <strong>Supply</strong>
+
+                                <p>
+                                    {{ item.report["supply_level"] }}
+                                </p>
+
+                            </div>
+
+
+                            <div>
+
+                                <strong>Market Price</strong>
+
+                                <p>
+
+                                    {% if item.report["price"] is not none %}
+
+                                        {{ item.report["currency"] }}
+                                        {{ "%.2f"|format(item.report["price"]) }}
+
+                                    {% else %}
+
+                                        Not provided
+
+                                    {% endif %}
+
+                                </p>
+
+                            </div>
+
+
+                            <div>
+
+                                <strong>Report Date</strong>
+
+                                <p>
+                                    {{ item.report["report_date"] }}
+                                </p>
+
+                            </div>
+
+                        </div>
+
+
+                        <h4>Potential Opportunity</h4>
+
+                        <p>
+                            {{ item.report["opportunity"] }}
+                        </p>
+
+
+                        <h4>Market Risk</h4>
+
+                        <p>
+                            {{ item.report["risk"] }}
+                        </p>
+
+
+                        <div class="analysis-box">
+
+                            <strong>
+                                Market Analysis:
+                                {{ item.analysis["status"] }}
+                            </strong>
+
+                            <p>
+                                {{ item.analysis["explanation"] }}
+                            </p>
+
+                        </div>
+
+
+                        <p>
+                            <strong>Information Source:</strong>
+                            {{ item.report["source"] }}
+                        </p>
+
+                    </div>
+
+                {% endfor %}
+
+            {% else %}
+
+                <p>
+                    No market reports have been recorded yet.
+                    Add your first report using the form above.
+                </p>
+
+            {% endif %}
+
+        </section>
+
+
+        <a href="{{ url_for('home') }}" class="back-link">
+            ← Return to Dashboard
+        </a>
+
+    </div>
+
+</body>
+
+</html>

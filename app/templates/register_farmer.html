@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Farmer Registration | SmartAgri</title>
+
+    <link rel="stylesheet"
+    href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+<header>
+    <h1>SmartAgri</h1>
+    <p>Farmer Registration</p>
+</header>
+
+<main>
+
+    <h2>Register a Farmer</h2>
+
+    <p>Enter the farmer's information below.</p>
+
+    {% with messages = get_flashed_messages() %}
+        {% for message in messages %}
+            <p>{{ message }}</p>
+        {% endfor %}
+    {% endwith %}
+
+    <form method="POST">
+
+        <label>Full Name</label>
+        <input type="text" name="full_name" required>
+
+        <br><br>
+
+        <label>Phone Number</label>
+        <input type="tel" name="phone" required>
+
+        <br><br>
+
+        <label>Farm Location</label>
+        <input type="text" name="location" required>
+
+        <br><br>
+
+        <label>Farm Size (hectares)</label>
+        <input type="number" name="farm_size"
+               step="0.01" min="0.01" required>
+
+        <br><br>
+
+        <label>Farming Experience (years)</label>
+        <input type="number" name="experience"
+               min="0" required>
+
+        <br><br>
+
+        <button type="submit">Register Farmer</button>
+
+    </form>
+
+    <br>
+
+    <a href="{{ url_for('home') }}">Back to Dashboard</a>
+
+</main>
+
+</body>
+</html>

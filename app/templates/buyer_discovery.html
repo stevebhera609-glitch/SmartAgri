@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SmartAgri | Buyer Discovery</title>
+  <style>
+    body{font-family:Arial,sans-serif;background:#f4f7f4;color:#263238;margin:0}
+    header{background:#245c38;color:white;padding:22px;text-align:center}
+    main{max-width:1100px;width:92%;margin:25px auto}
+    section,.card{background:white;padding:20px;margin-bottom:18px;border-radius:8px}
+    button,select{padding:11px;border-radius:5px}
+    button{background:#245c38;color:white;border:0;cursor:pointer}
+    .notice{background:#fff4d6;padding:14px;border-radius:6px}
+    .muted{color:#59656b;font-size:.92rem}
+    .card{border:1px solid #ddd}
+    a{color:#245c38}
+  </style>
+</head>
+<body>
+<header>
+  <h1>Global Buyer Discovery</h1>
+  <p>Public-source agricultural trade leads for SmartAgri farmers</p>
+</header>
+<main>
+  <section>
+    <div class="notice">
+      <strong>Important:</strong> These are automatically collected public search results,
+      not confirmed buyer requests. A company or article appearing here does not prove
+      that it is currently buying. Check the original source and contact the organisation
+      independently before making commercial decisions.
+    </div>
+    <h2>Discover new leads</h2>
+    <p class="muted">Searches public news/RSS results for agricultural buyers, importers,
+      processors and procurement notices across SmartAgri crops.</p>
+    <form method="post" action="{{ url_for('buyer_discovery') }}">
+      <label for="crop">Crop (optional)</label>
+      <select name="crop" id="crop">
+        <option value="All">All supported crops</option>
+        {% for crop in crops %}
+          <option value="{{ crop }}">{{ crop }}</option>
+        {% endfor %}
+      </select>
+      <button type="submit">Run buyer discovery scan</button>
+    </form>
+    {% if scan_result %}
+      <hr>
+      <p><strong>Crops scanned:</strong> {{ scan_result.crops_scanned }}</p>
+      <p><strong>Results checked:</strong> {{ scan_result.items_checked }}</p>
+      <p><strong>New leads saved:</strong> {{ scan_result.new_leads }}</p>
+      <p><strong>Duplicates skipped:</strong> {{ scan_result.duplicates_skipped }}</p>
+      {% for error in scan_result.errors %}
+        <p class="muted">Source issue: {{ error }}</p>
+      {% endfor %}
+    {% endif %}
+  </section>
+
+  <section>
+    <h2>Discovered public leads</h2>
+    {% if leads %}
+      {% for lead in leads %}
+        <article class="card">
+          <h3>{{ lead['title'] }}</h3>
+          <p><strong>Crop search:</strong> {{ lead['crop_name'] }}</p>
+          {% if lead['source_name'] %}<p><strong>Publisher:</strong> {{ lead['source_name'] }}</p>{% endif %}
+          {% if lead['summary'] %}<p>{{ lead['summary'] }}</p>{% endif %}
+          {% if lead['published_at'] %}<p class="muted">Published: {{ lead['published_at'] }}</p>{% endif %}
+          <p><strong>Review status:</strong> {{ lead['status'] }}</p>
+          <p><a href="{{ lead['source_url'] }}" target="_blank" rel="noopener noreferrer">Open original source</a></p>
+        </article>
+      {% endfor %}
+    {% else %}
+      <p>No discovery leads have been collected yet. Run a scan to search public sources.</p>
+    {% endif %}
+  </section>
+  <p><a href="{{ url_for('buyer_matching') }}">Return to buyer matching</a> |
+     <a href="{{ url_for('home') }}">Dashboard</a></p>
+</main>
+</body>
+</html>

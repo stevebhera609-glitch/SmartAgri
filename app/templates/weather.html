@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>SmartAgri - Weather Intelligence</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <header>
+        <h1>SmartAgri</h1>
+        <p>Weather Intelligence</p>
+    </header>
+
+    <main class="container">
+
+        <h2>Agricultural Weather Monitoring</h2>
+
+        <p>
+            Monitor current weather conditions and three-day forecasts
+            to support agricultural planning.
+        </p>
+
+        <form method="POST">
+
+            <label for="location">Enter your location</label>
+
+            <input
+                type="text"
+                id="location"
+                name="location"
+                placeholder="e.g. Harare, Zimbabwe"
+                value="{{ location }}"
+                required
+            >
+
+            <button type="submit">Check Weather</button>
+
+        </form>
+
+        {% if error %}
+            <div class="error">
+                {{ error }}
+            </div>
+        {% endif %}
+
+        {% if weather_data %}
+
+            <section>
+
+                <h2>{{ weather_data.location }}</h2>
+
+                <h3>Current Conditions</h3>
+
+                <p>
+                    Condition:
+                    {{ weather_data.current.condition }}
+                </p>
+
+                <p>
+                    Temperature:
+                    {{ weather_data.current.temperature }} °C
+                </p>
+
+                <p>
+                    Humidity:
+                    {{ weather_data.current.humidity }} %
+                </p>
+
+                <p>
+                    Rainfall:
+                    {{ weather_data.current.precipitation }} mm
+                </p>
+
+                <p>
+                    Wind speed:
+                    {{ weather_data.current.wind_speed }} km/h
+                </p>
+
+            </section>
+
+            <section>
+
+                <h3>Three-Day Forecast</h3>
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Minimum Temperature</th>
+                            <th>Maximum Temperature</th>
+                            <th>Rainfall</th>
+                            <th>Rain Probability</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for day in weather_data.daily %}
+
+                            <tr>
+                                <td>{{ day.date }}</td>
+                                <td>{{ day.min_temperature }} °C</td>
+                                <td>{{ day.max_temperature }} °C</td>
+                                <td>{{ day.rainfall }} mm</td>
+                                <td>{{ day.rain_probability }} %</td>
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </section>
+
+            <section>
+
+                <h3>SmartAgri Farming Advice</h3>
+
+                {% for item in weather_data.advice %}
+                    <p>{{ item }}</p>
+                {% endfor %}
+
+            </section>
+
+            <p>
+                <small>
+                    Source: {{ weather_data.source }} |
+                    Forecast updated: {{ weather_data.forecast_updated_at }}
+                </small>
+            </p>
+
+        {% endif %}
+
+        <br>
+
+        <a href="/">Return to Dashboard</a>
+
+    </main>
+
+</body>
+</html>

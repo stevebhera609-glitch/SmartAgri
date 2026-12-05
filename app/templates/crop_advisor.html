@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>AI Crop Advisor | SmartAgri</title>
+
+    <link rel="stylesheet"
+    href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+<header>
+    <h1>SmartAgri</h1>
+    <p>Agricultural Intelligence and Farm Profitability System</p>
+</header>
+
+<main>
+
+    <h2>AI Crop Advisor</h2>
+
+    <p>
+        Enter your farming conditions to discover
+        potentially suitable crops.
+    </p>
+
+    {% with messages = get_flashed_messages() %}
+        {% for message in messages %}
+            <p>{{ message }}</p>
+        {% endfor %}
+    {% endwith %}
+
+    <form method="POST">
+
+        <label>Farming Region</label>
+
+        <select name="region" required>
+            <option value="">Select your region</option>
+            <option value="II">Natural Region II</option>
+            <option value="III">Natural Region III</option>
+            <option value="IV">Natural Region IV</option>
+            <option value="V">Natural Region V</option>
+        </select>
+
+        <br><br>
+
+        <label>Water Availability</label>
+
+        <select name="water" required>
+            <option value="">Select water availability</option>
+            <option value="Reliable">Reliable water supply</option>
+            <option value="Limited">Limited water supply</option>
+            <option value="Rainfed">Rainfed farming only</option>
+        </select>
+        <br><br>
+
+<label>Soil Type</label>
+
+<select name="soil" required>
+
+    <option value="">Select your soil type</option>
+
+    <option value="Sandy">Sandy Soil</option>
+
+    <option value="Sandy loam">Sandy Loam</option>
+
+    <option value="Loam">Loamy Soil</option>
+
+    <option value="Clay loam">Clay Loam</option>
+
+    <option value="Clay">Clay Soil</option>
+
+</select>
+
+        <br><br>
+
+        <button type="submit">
+            Generate Crop Recommendations
+        </button>
+
+    </form>
+
+    {% if recommendations is not none %}
+
+        <hr>
+
+        <h2>Crop Recommendations</h2>
+
+        <p>
+            The following crops have been ranked
+            using your selected farming conditions.
+        </p>
+
+        {% for crop in recommendations %}
+
+            <section class="card">
+
+                <h3>{{ loop.index }}. {{ crop.crop_name }}</h3>
+
+                <h4>
+                    Suitability Score: {{ crop.score }}/100
+                </h4>
+
+                <p>
+                    <strong>Rating:</strong>
+                    {{ crop.rating }}
+                </p>
+
+                <p>{{ crop.description }}</p>
+                <h4>Production Risk</h4>
+
+<p>
+    <strong>{{ crop.risk_level }}</strong>
+</p>
+
+                <h4>Why this crop was selected</h4>
+
+                {% if crop.reasons %}
+                    <ul>
+                        {% for reason in crop.reasons %}
+                            <li>{{ reason }}</li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p>No positive suitability factors identified.</p>
+                {% endif %}
+
+                {% if crop.risks %}
+
+                    <h4>Risks to consider</h4>
+
+                    <ul>
+                        {% for risk in crop.risks %}
+                            <li>{{ risk }}</li>
+                        {% endfor %}
+                    </ul>
+
+                {% endif %}
+                {% if crop.advice %}
+
+    <h4>Recommended Management Actions</h4>
+
+    <ul>
+        {% for action in crop.advice %}
+            <li>{{ action }}</li>
+        {% endfor %}
+    </ul>
+
+{% endif %}
+
+            </section>
+
+        {% endfor %}
+
+        <p>
+            <strong>Important:</strong>
+            These are preliminary decision-support scores,
+            not guarantees of successful production.
+            Verify crop suitability with local agricultural
+            extension officers and current agronomic data.
+        </p>
+
+    {% endif %}
+
+    <br>
+
+    <a href="{{ url_for('home') }}">Back to Dashboard</a>
+
+</main>
+
+</body>
+</html>

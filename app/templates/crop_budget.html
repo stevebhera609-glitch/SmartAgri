@@ -1,0 +1,612 @@
+\<!DOCTYPE html>
+
+\<html lang="en">
+
+\<head>     \<meta charset="UTF-8">     \<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+```
+<title>SmartAgri | Crop Budget Planner</title>
+
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='css/style.css') }}">
+
+<style>
+    * {
+        box-sizing: border-box;
+    }
+
+    body {
+        margin: 0;
+        background: #f4f7f4;
+        color: #26352b;
+        font-family: Arial, sans-serif;
+    }
+
+    main {
+        width: 95%;
+        max-width: 1250px;
+        margin: 30px auto;
+    }
+
+    h2, h3, h4 {
+        color: #214d32;
+    }
+
+    .intro {
+        color: #607064;
+        line-height: 1.6;
+    }
+
+    section {
+        background: white;
+        padding: 25px;
+        margin-bottom: 25px;
+        border-radius: 12px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+    }
+
+    label {
+        display: block;
+        margin: 15px 0 7px;
+        font-weight: bold;
+    }
+
+    input, select {
+        width: 100%;
+        padding: 13px;
+        border: 1px solid #ccd8ce;
+        border-radius: 7px;
+        font-size: 16px;
+    }
+
+    button {
+        margin-top: 20px;
+        padding: 14px 22px;
+        border: none;
+        border-radius: 7px;
+        background: #267343;
+        color: white;
+        font-size: 16px;
+        font-weight: bold;
+        cursor: pointer;
+    }
+
+    button:hover {
+        background: #1c5933;
+    }
+
+    .budget-overview {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 18px;
+        margin: 20px 0;
+    }
+
+    .overview-card {
+        padding: 23px;
+        border-radius: 12px;
+        background: #edf5ee;
+        border-left: 5px solid #267343;
+    }
+
+    .overview-card span {
+        display: block;
+        color: #607064;
+        font-size: 14px;
+        margin-bottom: 10px;
+    }
+
+    .overview-card strong {
+        font-size: 27px;
+        color: #214d32;
+        overflow-wrap: anywhere;
+    }
+
+    .budget-status {
+        padding: 15px;
+        border-radius: 8px;
+        margin: 15px 0;
+        line-height: 1.6;
+    }
+
+    .complete {
+        background: #e6f5e9;
+        border-left: 5px solid #29934b;
+    }
+
+    .partial {
+        background: #fff3dc;
+        border-left: 5px solid #e2a32b;
+    }
+
+    .input-card {
+        border: 1px solid #e0e9e1;
+        border-radius: 11px;
+        padding: 22px;
+        margin: 20px 0;
+        background: #ffffff;
+    }
+
+    .input-card h4 {
+        font-size: 20px;
+        margin: 0 0 17px;
+    }
+
+    .input-details {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 14px;
+    }
+
+    .detail {
+        background: #f5f8f5;
+        padding: 13px;
+        border-radius: 8px;
+    }
+
+    .detail span {
+        display: block;
+        color: #647268;
+        font-size: 13px;
+        margin-bottom: 7px;
+    }
+
+    .detail strong {
+        font-size: 17px;
+        overflow-wrap: anywhere;
+    }
+
+    .supplier-section {
+        margin-top: 20px;
+        padding-top: 15px;
+        border-top: 1px solid #e1e8e2;
+    }
+
+    .supplier-card {
+        background: #f6f9f6;
+        padding: 15px;
+        margin: 12px 0;
+        border-radius: 8px;
+        border: 1px solid #e1e9e2;
+    }
+
+    .supplier-card p {
+        margin: 7px 0;
+        line-height: 1.5;
+    }
+
+    .supplier-card a {
+        color: #267343;
+        font-weight: bold;
+    }
+
+    .missing-price {
+        color: #a45b12;
+        background: #fff4df;
+        padding: 12px;
+        border-radius: 7px;
+        line-height: 1.5;
+    }
+
+    .summary {
+        background: #f0f6f0;
+        border-radius: 10px;
+        padding: 22px;
+        margin-top: 25px;
+    }
+
+    .summary h3 {
+        margin-top: 0;
+    }
+
+    .action-link {
+        display: inline-block;
+        margin-top: 15px;
+        padding: 13px 20px;
+        background: #267343;
+        color: white;
+        text-decoration: none;
+        border-radius: 7px;
+        font-weight: bold;
+    }
+
+    .action-link:hover {
+        background: #1c5933;
+    }
+
+    .flash-message {
+        background: #e8f4e9;
+        padding: 12px;
+        border-radius: 7px;
+    }
+
+    @media (max-width: 600px) {
+        main {
+            width: 94%;
+            margin: 18px auto;
+        }
+
+        section {
+            padding: 17px;
+        }
+
+        .input-card {
+            padding: 16px;
+        }
+
+        .overview-card strong {
+            font-size: 23px;
+        }
+
+        button {
+            width: 100%;
+        }
+    }
+</style>
+```
+
+\</head>
+
+\<body>
+
+```
+<header>
+    <h1>SmartAgri</h1>
+
+    <nav>
+        <a href="{{ url_for('home') }}">Dashboard</a>
+        <a href="{{ url_for('crop_advisor') }}">Crop Advisor</a>
+        <a href="{{ url_for('investment_calculator') }}">Investment Calculator</a>
+    </nav>
+</header>
+
+<main>
+
+    <h2>Farm Budget Planner</h2>
+
+    <p class="intro">
+        Calculate your estimated farming input costs, view available
+        supplier prices and understand how much capital you may need
+        before planting.
+    </p>
+
+    {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            {% for message in messages %}
+                <p class="flash-message">{{ message }}</p>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <section>
+
+        <h3>Generate Your Farm Budget</h3>
+
+        <form method="POST">
+
+            <label for="crop_name">Select Your Crop</label>
+
+            <select name="crop_name" id="crop_name" required>
+
+                <option value="">Choose a crop</option>
+
+                {% for crop in crops %}
+                    <option value="{{ crop.crop_name }}"
+                        {% if crop_name == crop.crop_name %}selected{% endif %}>
+                        {{ crop.crop_name }}
+                    </option>
+                {% endfor %}
+
+            </select>
+
+            <label for="land_size">Farm Size (Hectares)</label>
+
+            <input
+                type="number"
+                name="land_size"
+                id="land_size"
+                min="0.01"
+                step="0.01"
+                value="{{ land_size }}"
+                placeholder="For example: 4"
+                required
+            >
+
+            <button type="submit">
+                Generate My Farm Budget
+            </button>
+
+        </form>
+
+    </section>
+
+    {% if budget %}
+
+        <section>
+
+            <h2>Your Farm Budget</h2>
+
+            <p>
+                <strong>Crop:</strong> {{ budget.crop_name }}
+                &nbsp; | &nbsp;
+                <strong>Farm Size:</strong> {{ budget.land_size }} hectares
+            </p>
+
+            <div class="budget-overview">
+
+                <div class="overview-card">
+                    <span>Estimated Input Cost</span>
+                    <strong>
+                        ${{ "%.2f"|format(budget.total_cost or 0) }}
+                    </strong>
+                </div>
+
+                <div class="overview-card">
+                    <span>Estimated Cost Per Hectare</span>
+                    <strong>
+                        {% if budget.cost_per_hectare is not none %}
+                            ${{ "%.2f"|format(budget.cost_per_hectare) }}
+                        {% else %}
+                            Unavailable
+                        {% endif %}
+                    </strong>
+                </div>
+
+                <div class="overview-card">
+                    <span>Budget Status</span>
+                    <strong>
+                        {% if budget.prices_complete %}
+                            Complete
+                        {% else %}
+                            Partial
+                        {% endif %}
+                    </strong>
+                </div>
+
+            </div>
+
+            {% if budget.prices_complete %}
+
+                <div class="budget-status complete">
+                    <strong>Budget ready.</strong>
+                    All required input prices are available
+                    in the current budget calculation.
+                </div>
+
+            {% else %}
+
+                <div class="budget-status partial">
+                    <strong>Partial budget.</strong>
+                    Some required inputs do not yet have verified
+                    supplier prices. The displayed total only includes
+                    inputs with available prices.
+                </div>
+
+            {% endif %}
+
+            <h3>What You Need for Your Farm</h3>
+
+            <p class="intro">
+                The following breakdown shows the estimated quantities,
+                prices and suppliers for each farming input.
+            </p>
+
+            {% for item in budget.budget_items %}
+
+                <div class="input-card">
+
+                    <h4>{{ item.input_name }}</h4>
+
+                    <div class="input-details">
+
+                        <div class="detail">
+                            <span>Required Quantity</span>
+                            <strong>
+                                {{ "%.2f"|format(item.quantity) }}
+                                {{ item.unit }}
+                            </strong>
+                        </div>
+
+                        <div class="detail">
+                            <span>Package Size</span>
+                            <strong>
+                                {% if item.package_size is not none %}
+                                    {{ item.package_size }} {{ item.unit }}
+                                {% else %}
+                                    Unavailable
+                                {% endif %}
+                            </strong>
+                        </div>
+
+                        <div class="detail">
+                            <span>Packages Required</span>
+                            <strong>
+                                {{ item.package_count if item.package_count is not none else "Unavailable" }}
+                            </strong>
+                        </div>
+
+                        <div class="detail">
+                            <span>Package Price</span>
+                            <strong>
+                                {% if item.unit_price is not none %}
+                                    ${{ "%.2f"|format(item.unit_price) }}
+                                {% else %}
+                                    Unavailable
+                                {% endif %}
+                            </strong>
+                        </div>
+
+                        <div class="detail">
+                            <span>Estimated Input Cost</span>
+                            <strong>
+                                {% if item.estimated_cost is not none %}
+                                    ${{ "%.2f"|format(item.estimated_cost) }}
+                                {% else %}
+                                    Unavailable
+                                {% endif %}
+                            </strong>
+                        </div>
+
+                        <div class="detail">
+                            <span>Available Suppliers</span>
+                            <strong>{{ item.supplier_count }}</strong>
+                        </div>
+
+                    </div>
+
+                    <div class="supplier-section">
+
+                        <h4>Farming Recommendation</h4>
+
+                        <p>
+                            <strong>Information source:</strong>
+                            {{ item.agronomic_source or "Not recorded" }}
+                        </p>
+
+                        <p>
+                            <strong>Important notes:</strong>
+                            {{ item.notes or "No additional notes." }}
+                        </p>
+
+                    </div>
+
+                    <div class="supplier-section">
+
+                        <h4>Supplier Information</h4>
+
+                        <p>
+                            <strong>Price source:</strong>
+                            {{ item.price_source }}
+                        </p>
+
+                        <p>
+                            <strong>Latest recorded price date:</strong>
+                            {{ item.price_date or "Unavailable" }}
+                        </p>
+
+                        {% if item.suppliers %}
+
+                            {% for supplier in item.suppliers %}
+
+                                <div class="supplier-card">
+
+                                    <p>
+                                        <strong>
+                                            {{ supplier.supplier_name or "Supplier not identified" }}
+                                        </strong>
+                                    </p>
+
+                                    <p>
+                                        <strong>Location:</strong>
+                                        {{ supplier.supplier_location or "Not specified" }}
+                                    </p>
+
+                                    <p>
+                                        <strong>Package price:</strong>
+                                        ${{ "%.2f"|format(supplier.package_price) }}
+                                    </p>
+
+                                    <p>
+                                        <strong>Price date:</strong>
+                                        {{ supplier.price_date or "Unavailable" }}
+                                    </p>
+
+                                    <p>
+                                        {% if supplier.source_url %}
+                                            <a href="{{ supplier.source_url }}"
+                                               target="_blank"
+                                               rel="noopener noreferrer">
+                                                View Original Supplier Source
+                                            </a>
+                                        {% else %}
+                                            Source:
+                                            {{ supplier.source_name or "Not recorded" }}
+                                        {% endif %}
+                                    </p>
+
+                                </div>
+
+                            {% endfor %}
+
+                        {% else %}
+
+                            <p class="missing-price">
+                                No verified supplier prices are currently
+                                recorded for this input.
+                            </p>
+
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+            {% endfor %}
+
+            <div class="summary">
+
+                <h3>Final Budget Summary</h3>
+
+                <div class="budget-overview">
+
+                    <div class="overview-card">
+                        <span>Total Recorded Input Cost</span>
+                        <strong>
+                            ${{ "%.2f"|format(budget.total_cost or 0) }}
+                        </strong>
+                    </div>
+
+                    <div class="overview-card">
+                        <span>Cost Per Hectare</span>
+                        <strong>
+                            {% if budget.cost_per_hectare is not none %}
+                                ${{ "%.2f"|format(budget.cost_per_hectare) }}
+                            {% else %}
+                                Unavailable
+                            {% endif %}
+                        </strong>
+                    </div>
+
+                </div>
+
+                {% if budget.prices_complete %}
+
+                    <div class="budget-status complete">
+                        All required input prices are available.
+                        You can proceed to the investment calculator.
+                    </div>
+
+                    <a class="action-link"
+                       href="{{ url_for('investment_calculator') }}">
+                        Continue to Investment Calculator
+                    </a>
+
+                {% else %}
+
+                    <div class="budget-status partial">
+
+                        <strong>Some prices are still missing.</strong>
+
+                        Missing-price inputs:
+                        {{ budget.missing_prices }}
+
+                        <p>
+                            Obtain reliable supplier quotations for
+                            the missing inputs before treating this
+                            as your complete farming investment.
+                        </p>
+
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+        </section>
+
+    {% endif %}
+
+</main>
+```
+
+\</body> \</html>

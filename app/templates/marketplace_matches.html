@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Buyer Matches | SmartAgri</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+<header>
+    <h1>SmartAgri</h1>
+    <p>International Buyer Matching</p>
+</header>
+
+<main class="marketplace-container">
+
+    <h2>Potential Buyers for Your Produce</h2>
+
+    <section class="marketplace-card">
+
+        <h3>{{ listing.crop_name }}</h3>
+
+        <p><strong>Farmer:</strong> {{ listing.full_name }}</p>
+
+        <p><strong>Location:</strong> {{ listing.location }}</p>
+
+        <p>
+            <strong>Available Quantity:</strong>
+            {{ listing.quantity_available }} {{ listing.unit }}
+        </p>
+
+        <p>
+            <strong>Expected Price:</strong>
+
+            {% if listing.expected_price is not none %}
+                {{ listing.currency }}
+                {{ "%.2f"|format(listing.expected_price) }}
+            {% else %}
+                Not specified
+            {% endif %}
+        </p>
+
+    </section>
+
+
+    <section class="marketplace-card">
+
+        <h2>Matching Buyers</h2>
+
+        {% if matched_buyers %}
+
+            {% for buyer in matched_buyers %}
+
+                <div class="listing">
+
+                    <h3>{{ buyer.buyer_name }}</h3>
+
+                    <p>
+                        <strong>Country:</strong>
+                        {{ buyer.country }}
+                    </p>
+
+                    <p>
+                        <strong>Interested Crop:</strong>
+                        {{ buyer.crop_required }}
+                    </p>
+
+                    <p>
+                        <strong>Required Quantity:</strong>
+                        {{ buyer.quantity_required }}
+                        {{ buyer.unit }}
+                    </p>
+
+                    <p>
+                        <strong>Contact Details:</strong>
+                        {{ buyer.contact_details }}
+                    </p>
+
+                    <p>
+                        <strong>Source:</strong>
+                        {{ buyer.source }}
+                    </p>
+
+                    <p>
+                        <strong>Verification Status:</strong>
+
+                        {% if buyer.verified == 1 %}
+                            Verified Buyer
+                        {% else %}
+                            Potential Buyer - Not Yet Verified
+                        {% endif %}
+                    </p>
+
+                </div>
+
+            {% endfor %}
+
+        {% else %}
+
+            <p>
+                No matching buyers have been recorded for this crop yet.
+            </p>
+
+            <p>
+                SmartAgri has not identified a buyer in its current database.
+                This does not mean that no buyers exist in the international market.
+            </p>
+
+        {% endif %}
+
+    </section>
+
+    <p>
+        <a href="{{ url_for('marketplace') }}">
+            Return to Farmer Marketplace
+        </a>
+        |
+        <a href="{{ url_for('buyer_matching') }}">
+            Manage Potential Buyers
+        </a>
+    </p>
+
+</main>
+
+</body>
+</html>

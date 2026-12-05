@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>SmartAgri | Export Readiness</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f7f4;
+            margin: 0;
+            color: #263238;
+        }
+
+        header {
+            background: #245c38;
+            color: white;
+            padding: 25px;
+            text-align: center;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 1000px;
+            margin: 30px auto;
+        }
+
+        section {
+            background: white;
+            padding: 25px;
+            margin-bottom: 25px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+
+        input, select {
+            width: 100%;
+            padding: 11px;
+            margin: 8px 0 16px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            box-sizing: border-box;
+        }
+
+        .check {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 15px 0;
+        }
+
+        .check input {
+            width: auto;
+            margin: 0;
+        }
+
+        button {
+            background: #245c38;
+            color: white;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #174329;
+        }
+
+        .message {
+            background: #e8f5e9;
+            padding: 12px;
+            margin-bottom: 15px;
+            border-radius: 5px;
+        }
+
+        .result {
+            border-left: 6px solid #245c38;
+        }
+
+        .score {
+            font-size: 35px;
+            font-weight: bold;
+            color: #245c38;
+        }
+
+        .assessment-card {
+            border: 1px solid #ddd;
+            padding: 15px;
+            margin-bottom: 12px;
+            border-radius: 6px;
+        }
+
+        a {
+            color: #245c38;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>Export Readiness</h1>
+    <p>Assess your farm's preparedness for international agricultural markets.</p>
+</header>
+
+<main class="container">
+
+    {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            {% for message in messages %}
+                <div class="message">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <section>
+        <h2>About Export Readiness</h2>
+
+        <p>
+            SmartAgri evaluates six areas of export preparation
+            and calculates a preliminary readiness score out of 100.
+        </p>
+
+        <p>
+            This assessment is a decision-support tool, not official
+            export approval. Actual requirements depend on the
+            destination country, product and applicable regulations.
+        </p>
+    </section>
+
+    <section>
+
+        <h2>Complete Export Assessment</h2>
+
+        <form method="POST" action="{{ url_for('export_readiness') }}">
+
+            <label>Crop</label>
+
+            <select name="crop_name" required>
+
+                <option value="">Select Crop</option>
+                <option value="Maize">Maize</option>
+                <option value="Sorghum">Sorghum</option>
+                <option value="Pearl Millet">Pearl Millet</option>
+                <option value="Finger Millet">Finger Millet</option>
+                <option value="Groundnuts">Groundnuts</option>
+                <option value="Cowpeas">Cowpeas</option>
+                <option value="Soybeans">Soybeans</option>
+                <option value="Sunflower">Sunflower</option>
+
+            </select>
+
+            <label>Available Production Quantity (tonnes)</label>
+
+            <input
+                type="number"
+                name="production_quantity"
+                min="0.01"
+                step="any"
+                required
+            >
+
+            <h3>Export Preparation Checklist</h3>
+
+            <p>Select each requirement that has been completed.</p>
+
+            <div class="check">
+                <input type="checkbox" name="quality_confirmed">
+                <label>Product quality has been assessed and confirmed.</label>
+            </div>
+
+            <div class="check">
+                <input type="checkbox" name="documentation_ready">
+                <label>Required export documentation is prepared.</label>
+            </div>
+
+            <div class="check">
+                <input type="checkbox" name="certification_ready">
+                <label>Applicable certifications have been obtained.</label>
+            </div>
+
+            <div class="check">
+                <input type="checkbox" name="packaging_ready">
+                <label>Suitable packaging is available.</label>
+            </div>
+
+            <div class="check">
+                <input type="checkbox" name="transport_ready">
+                <label>Transportation arrangements are available.</label>
+            </div>
+
+            <button type="submit">
+                Calculate Export Readiness
+            </button>
+
+        </form>
+
+    </section>
+
+    {% if assessment %}
+
+    <section class="result">
+
+        <h2>Export Assessment Results</h2>
+
+        <p><strong>Crop:</strong> {{ crop_name }}</p>
+
+        <p>
+            <strong>Production Quantity:</strong>
+            {{ assessment.production_quantity }} tonnes
+        </p>
+
+        <p class="score">
+            {{ assessment.readiness_score }}/100
+        </p>
+
+        <h3>{{ assessment.status }}</h3>
+
+        <p>{{ assessment.recommendation }}</p>
+
+        <h3>Assessment Breakdown</h3>
+
+        {% for item, ready in assessment.checks.items() %}
+
+            <p>
+                <strong>{{ item.replace('_', ' ').title() }}:</strong>
+
+                {% if ready %}
+                    Completed
+                {% else %}
+                    Outstanding
+                {% endif %}
+            </p>
+
+        {% endfor %}
+
+    </section>
+
+    {% endif %}
+
+    <section>
+
+        <h2>Previous Export Assessments</h2>
+
+        {% if assessments %}
+
+            {% for record in assessments %}
+
+                <div class="assessment-card">
+
+                    <h3>{{ record['crop_name'] }}</h3>
+
+                    <p>
+                        <strong>Production:</strong>
+                        {{ record['production_quantity'] }} tonnes
+                    </p>
+
+                    <p>
+                        <strong>Readiness Score:</strong>
+                        {{ record['readiness_score'] }}/100
+                    </p>
+
+                    <p>
+                        <strong>Date:</strong>
+                        {{ record['created_at'] }}
+                    </p>
+
+                </div>
+
+            {% endfor %}
+
+        {% else %}
+
+            <p>No export assessments have been recorded yet.</p>
+
+        {% endif %}
+
+    </section>
+
+    <p>
+        <a href="{{ url_for('home') }}">← Return to Dashboard</a>
+    </p>
+
+</main>
+
+</body>
+</html>

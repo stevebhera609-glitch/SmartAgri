@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Farmer Marketplace | SmartAgri</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        .marketplace-container {
+            max-width: 1100px;
+            margin: 30px auto;
+            padding: 20px;
+        }
+
+        .marketplace-card {
+            background: white;
+            padding: 25px;
+            margin-bottom: 25px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        .marketplace-card input,
+        .marketplace-card select {
+            width: 100%;
+            padding: 10px;
+            margin: 8px 0 15px;
+            box-sizing: border-box;
+        }
+
+        .marketplace-card label {
+            font-weight: bold;
+        }
+
+        .marketplace-card button {
+            padding: 12px 22px;
+            cursor: pointer;
+        }
+
+        .listing {
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 18px;
+            margin: 15px 0;
+        }
+
+        .listing h3 {
+            margin-top: 0;
+        }
+
+        .message {
+            padding: 12px;
+            background: #e8f5e9;
+            margin-bottom: 15px;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>SmartAgri</h1>
+    <p>Farmer Produce Marketplace</p>
+</header>
+
+<main class="marketplace-container">
+
+    <h2>Connect Farmers With Potential Buyers</h2>
+
+    <p>
+        Farmers can advertise available agricultural produce.
+        Potential buyers can view listings and contact farmers directly.
+    </p>
+
+    {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            {% for message in messages %}
+                <div class="message">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+
+    <!-- PRODUCE REGISTRATION -->
+
+    <section class="marketplace-card">
+
+        <h2>List Your Produce</h2>
+
+        {% if farmers %}
+
+        <form method="POST" action="{{ url_for('marketplace') }}">
+
+            <label>Select Registered Farmer</label>
+
+            <select name="farmer_id" required>
+                <option value="">Choose farmer</option>
+
+                {% for farmer in farmers %}
+                    <option value="{{ farmer.id }}">
+                        {{ farmer.full_name }} - {{ farmer.location }}
+                    </option>
+                {% endfor %}
+            </select>
+
+
+            <label>Crop</label>
+
+            <select name="crop_name" required>
+                <option value="">Select crop</option>
+
+                {% for crop in crops %}
+                    <option value="{{ crop.crop_name }}">
+                        {{ crop.crop_name }}
+                    </option>
+                {% endfor %}
+            </select>
+
+
+            <label>Quantity Available</label>
+            <input type="number"
+                   name="quantity_available"
+                   min="0.01"
+                   step="0.01"
+                   required>
+
+
+            <label>Quantity Unit</label>
+
+            <select name="unit" required>
+                <option value="">Select unit</option>
+                <option value="kg">Kilograms (kg)</option>
+                <option value="tonnes">Tonnes</option>
+                <option value="bags">Bags</option>
+            </select>
+
+
+            <label>Expected Price (Optional)</label>
+            <input type="number"
+                   name="expected_price"
+                   min="0"
+                   step="0.01"
+                   placeholder="Enter expected price">
+
+
+            <label>Currency</label>
+
+            <select name="currency">
+                <option value="USD">USD</option>
+                <option value="ZWL">ZWL</option>
+                <option value="ZiG">ZiG</option>
+            </select>
+
+
+            <label>Availability Date (Optional)</label>
+            <input type="date" name="availability_date">
+
+
+            <label>Quality Grade (Optional)</label>
+
+            <select name="quality_grade">
+                <option value="">Not specified</option>
+                <option value="Grade A">Grade A</option>
+                <option value="Grade B">Grade B</option>
+                <option value="Grade C">Grade C</option>
+            </select>
+
+
+            <button type="submit">
+                Publish Produce Listing
+            </button>
+
+        </form>
+
+        {% else %}
+
+            <p>
+                No farmers are registered yet.
+                <a href="{{ url_for('register_farmer') }}">
+                    Register a farmer first.
+                </a>
+            </p>
+
+        {% endif %}
+
+    </section>
+
+
+    <!-- AVAILABLE PRODUCE -->
+
+    <section class="marketplace-card">
+
+        <h2>Available Agricultural Produce</h2>
+
+        {% if listings %}
+
+            {% for listing in listings %}
+
+                <div class="listing">
+
+                    <h3>{{ listing.crop_name }}</h3>
+
+                    <p>
+                        <strong>Farmer:</strong>
+                        {{ listing.full_name }}
+                    </p>
+
+                    <p>
+                        <strong>Location:</strong>
+                        {{ listing.location }}
+                    </p>
+
+                    <p>
+                        <strong>Contact:</strong>
+                        {{ listing.phone }}
+                    </p>
+
+                    <p>
+                        <strong>Quantity Available:</strong>
+                        {{ listing.quantity_available }}
+                        {{ listing.unit }}
+                    </p>
+
+                    <p>
+                        <strong>Expected Price:</strong>
+
+                        {% if listing.expected_price is not none %}
+                            {{ listing.currency }}
+                            {{ "%.2f"|format(listing.expected_price) }}
+                        {% else %}
+                            Not specified
+                        {% endif %}
+                    </p>
+
+                    <p>
+                        <strong>Availability Date:</strong>
+                        {{ listing.availability_date or "Not specified" }}
+                    </p>
+
+                    <p>
+                        <strong>Quality Grade:</strong>
+                        {{ listing.quality_grade or "Not specified" }}
+                    </p>
+
+                    <p>
+                        <strong>Status:</strong>
+                        {{ listing.status }}
+                    </p>
+
+                    <a href="{{ url_for('marketplace_matches', listing_id=listing.id) }}">
+    <button type="button">Find Potential Buyers</button>
+</a>
+
+                </div>
+
+            {% endfor %}
+
+        {% else %}
+
+            <p>No produce has been listed yet.</p>
+
+        {% endif %}
+
+    </section>
+
+
+    <p>
+        <a href="{{ url_for('buyer_matching') }}">
+            View Potential Buyers
+        </a>
+        |
+        <a href="{{ url_for('home') }}">
+            Return to Dashboard
+        </a>
+    </p>
+
+</main>
+
+</body>
+</html>

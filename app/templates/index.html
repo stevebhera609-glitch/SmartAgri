@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>SmartAgri | Dashboard</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <header>
+        <h1>SmartAgri</h1>
+        <p>Agricultural Intelligence and Farm Profitability System</p>
+    </header>
+
+    <main class="container">
+
+        <h2>Welcome to SmartAgri</h2>
+
+        <p>
+            Empowering farmers with intelligent agricultural
+            decisions and farm profitability analysis.
+        </p>
+        <!-- DASHBOARD STATISTICS -->
+
+        <section>
+
+            <h2>SmartAgri Overview</h2>
+
+            <div class="dashboard-stats">
+
+                <div>
+                    <h3>Registered Farmers</h3>
+                    <p>{{ dashboard_stats.total_farmers }}</p>
+                </div>
+
+                <div>
+                    <h3>Crop Health Reports</h3>
+                    <p>{{ dashboard_stats.total_health_reports }}</p>
+                </div>
+
+                <div>
+                    <h3>Potential Outbreak Alerts</h3>
+                    <p>{{ dashboard_stats.total_outbreaks }}</p>
+                </div>
+
+            </div>
+
+        </section>
+        <!-- EARLY WARNING NOTIFICATIONS -->
+
+        <section>
+
+            <h2>Early Warning Notifications</h2>
+
+            <p>
+                SmartAgri monitors recent crop health reports
+                to identify potential outbreak patterns.
+            </p>
+
+            {% if outbreak_alerts %}
+
+                {% for alert in outbreak_alerts %}
+
+                    <div class="flash-message">
+
+                        <h3>Potential Outbreak Warning</h3>
+
+                        <p>
+                            <strong>Crop:</strong>
+                            {{ alert.crop_name }}
+                        </p>
+
+                        <p>
+                            <strong>Location:</strong>
+                            {{ alert.location }}
+                        </p>
+
+                        <p>
+                            <strong>Symptoms:</strong>
+                            {{ alert.symptom_category }}
+                        </p>
+
+                        <p>
+                            <strong>Farmers reporting:</strong>
+                            {{ alert.farmer_count }}
+                        </p>
+
+                        <p>
+                            <strong>Severity:</strong>
+                            {{ alert.severity }}
+                        </p>
+
+                        <p>{{ alert.warning }}</p>
+
+                    </div>
+
+                {% endfor %}
+
+            {% else %}
+
+                <p>
+                    No potential outbreak patterns detected
+                    from recent farmer reports.
+                </p>
+
+            {% endif %}
+
+            <a href="{{ url_for('crop_health') }}">
+                Open Crop Health Watch
+            </a>
+
+            <p>
+                <small>
+                    These are preliminary warnings based on
+                    reported symptoms, not confirmed disease outbreaks.
+                </small>
+            </p>
+
+        </section>
+        <h2>SmartAgri Modules</h2>
+
+        <!-- 1. FARMER MANAGEMENT -->
+
+        <section>
+            <h3>Farmer Management</h3>
+
+            <p>
+                Manage farmer profiles and farming information.
+            </p>
+
+            <a href="{{ url_for('register_farmer') }}">
+                Register a Farmer
+            </a>
+
+            <br><br>
+
+            <a href="{{ url_for('farmers') }}">
+                View Registered Farmers
+            </a>
+        </section>
+
+
+        <!-- 2. CROP ADVISOR -->
+
+        <section>
+            <h3>Intelligent Crop Advisor</h3>
+
+            <p>
+                Discover suitable crops based on farming
+                conditions, soil and water availability.
+            </p>
+
+            <a href="{{ url_for('crop_advisor') }}">
+                Open Crop Advisor
+            </a>
+        </section>
+       
+        <!-- CROP EXPLORER -->
+
+        <section>
+            <h3>Crop Explorer</h3>
+
+            <p>
+                Browse the crop catalogue, search for crops
+                and explore their agricultural requirements.
+            </p>
+
+            <a href="{{ url_for('crop_explorer') }}">
+                Open Crop Explorer
+            </a>
+        </section>
+
+        <!-- 3. INVESTMENT CALCULATOR -->
+
+        <section>
+            <h3>Investment Calculator</h3>
+
+            <p>
+                Calculate farming costs, expected revenue,
+                profit, break-even price and return on investment.
+            </p>
+
+            <a href="{{ url_for('investment_calculator') }}">
+                Open Investment Calculator
+            </a>
+        </section>
+
+
+        <!-- 4. CROP BUDGET PLANNER -->
+
+        <section>
+            <h3>Crop Budget Planner</h3>
+
+            <p>
+                Estimate crop input requirements and
+                calculate production costs.
+            </p>
+
+            <a href="{{ url_for('crop_budget') }}">
+                Open Crop Budget Planner
+            </a>
+        </section>
+
+
+        <!-- 5. WEATHER INTELLIGENCE -->
+
+        <section>
+            <h3>Weather Intelligence</h3>
+
+            <p>
+                Monitor current weather conditions,
+                rainfall forecasts and agricultural weather advice.
+            </p>
+
+            <a href="{{ url_for('weather') }}">
+                Open Weather Intelligence
+            </a>
+        </section>
+
+
+        <!-- 6. GLOBAL MARKET INTELLIGENCE -->
+
+        <section>
+            <h3>Global Market Intelligence</h3>
+
+            <p>
+                Analyse agricultural market prices,
+                demand, supply and potential selling opportunities.
+            </p>
+
+            <p><strong>Status:</strong> Operational</p>
+
+            <a href="{{ url_for('market_intelligence') }}">
+                Open Market Intelligence
+            </a>
+        </section>
+
+
+        <!-- 7. INTERNATIONAL BUYER MATCHING -->
+
+        <section>
+            <h3>International Buyer Matching</h3>
+
+            <p>
+                Explore potential international buyers
+                for agricultural produce.
+            </p>
+
+            <p><strong>Status:</strong> Operational</p>
+
+            <a href="{{ url_for('buyer_matching') }}">
+                Open International Buyer Matching
+            </a>
+        </section>
+
+
+        <!-- 8. EXPORT READINESS -->
+
+        <section>
+            <h3>Export Readiness</h3>
+
+            <p>
+                Assess production, product quality, export documentation,
+                certification, packaging and transportation readiness
+                for international agricultural markets.
+            </p>
+
+            <p><strong>Status:</strong> Operational</p>
+
+            <a href="{{ url_for('export_readiness') }}">
+                Open Export Readiness
+            </a>
+        </section>
+
+
+        <!-- 9. CAIMEX AI ASSISTANT -->
+
+        <section>
+            <h3>CAIMEx AI Assistant</h3>
+
+            <p>
+                Access intelligent agricultural guidance
+                and decision-support assistance.
+            </p>
+
+            <p><strong>Status:</strong> Operational</p>
+
+            <a href="{{ url_for('caimex') }}">
+                Open CAIMEx Assistant
+            </a>
+        </section>
+
+
+        <!-- 10. CROP HEALTH WATCH -->
+
+        <section>
+            <h3>Crop Health Watch</h3>
+
+            <p>
+                Record crop health observations,
+                monitor reported symptoms and receive
+                preliminary agricultural guidance.
+            </p>
+
+            <p><strong>Status:</strong> Operational</p>
+
+            <a href="{{ url_for('crop_health') }}">
+                Open Crop Health Watch
+            </a>
+        </section>
+
+    </main>
+
+</body>
+
+</html>
