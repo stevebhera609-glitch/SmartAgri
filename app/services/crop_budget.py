@@ -24,6 +24,7 @@ def calculate_crop_budget(db, crop_name, land_size):
         SELECT *
         FROM crop_inputs
         WHERE crop_name = ?
+        ORDER BY input_name
     """, (crop_name,)).fetchall()
 
     if not inputs:
@@ -31,16 +32,27 @@ def calculate_crop_budget(db, crop_name, land_size):
 
     budget_items = []
 
-    total_cost = 0
+    total_cost = 0.0
 
     missing_prices = 0
+    missing_price_inputs = []
 
     # STEP 3: PROCESS EACH REQUIRED INPUT
 
     for item in inputs:
 
-        required_quantity = (
-            item["quantity_per_hectare"] * land_size
+        application_rate = float(
+            item["quantity_per_hectare"]
+        )
+
+        required_quantity = application_rate * land_size
+
+        input_verified = bool(item["verified"])
+
+        agronomic_status = (
+            "Verified agronomic requirement"
+            if input_verified
+            else "Indicative planning requirement - confirmation needed"
         )
 
         # STEP 4: RETRIEVE VERIFIED SUPPLIER PRICES
@@ -51,17 +63,18 @@ def calculate_crop_budget(db, crop_name, land_size):
             currency="USD"
         )
 
-        # Only use packages measured in the required unit.
+        # Only use packages with compatible measurement units.
+
+        required_unit = item["unit"].strip().lower()
 
         valid_options = [
-
             option
-
             for option in price_options
-
-            if option["package_unit"].lower() == item["unit"].lower()
-            and option["package_size"] > 0
-
+            if (
+                option["package_unit"].strip().lower()
+                == required_unit
+                and option["package_size"] > 0
+            )
         ]
 
         # STEP 5: HANDLE MISSING PRICES
@@ -70,27 +83,41 @@ def calculate_crop_budget(db, crop_name, land_size):
 
             missing_prices += 1
 
+            missing_price_inputs.append({
+                "input_name": item["input_name"],
+                "required_quantity": round(required_quantity, 2),
+                "unit": item["unit"]
+            })
+
             budget_items.append({
 
                 "id": item["id"],
                 "input_name": item["input_name"],
-                "quantity": required_quantity,
+
+                "quantity_per_hectare": application_rate,
+                "quantity": round(required_quantity, 2),
                 "unit": item["unit"],
 
                 "package_size": None,
+                "package_unit": None,
                 "package_count": None,
 
                 "unit_price": None,
                 "estimated_cost": None,
+                "currency": "USD",
 
                 "price_source": "No verified supplier price available",
                 "price_date": None,
+
                 "supplier_count": 0,
                 "suppliers": [],
 
                 "agronomic_source": item["agronomic_source"],
-                "input_verified": bool(item["verified"]),
+                "input_verified": input_verified,
+                "agronomic_verification_status": agronomic_status,
+
                 "supplier_price_verified": False,
+
                 "notes": item["notes"]
 
             })
@@ -132,7 +159,9 @@ def calculate_crop_budget(db, crop_name, land_size):
 
         if selected["supplier_count"] >= 2:
 
-            price_source = "Average of verified supplier prices"
+            price_source = (
+                "Average of verified supplier prices"
+            )
 
         else:
 
@@ -152,14 +181,17 @@ def calculate_crop_budget(db, crop_name, land_size):
             "id": item["id"],
             "input_name": item["input_name"],
 
-            "quantity": required_quantity,
+            "quantity_per_hectare": application_rate,
+            "quantity": round(required_quantity, 2),
             "unit": item["unit"],
 
             "package_size": selected["package_size"],
+            "package_unit": selected["package_unit"],
             "package_count": best_option["package_count"],
 
             "unit_price": selected["average_package_price"],
-            "estimated_cost": estimated_cost,
+            "estimated_cost": round(estimated_cost, 2),
+            "currency": selected["currency"],
 
             "price_source": price_source,
             "price_date": selected["latest_price_date"],
@@ -168,8 +200,11 @@ def calculate_crop_budget(db, crop_name, land_size):
             "suppliers": selected["suppliers"],
 
             "agronomic_source": item["agronomic_source"],
-            "input_verified": bool(item["verified"]),
+            "input_verified": input_verified,
+            "agronomic_verification_status": agronomic_status,
+
             "supplier_price_verified": True,
+
             "notes": item["notes"]
 
         })
@@ -178,13 +213,11 @@ def calculate_crop_budget(db, crop_name, land_size):
 
     prices_complete = missing_prices == 0
 
-    if prices_complete:
-
-        cost_per_hectare = total_cost / land_size
-
-    else:
-
-        cost_per_hectare = None
+    cost_per_hectare = (
+        total_cost / land_size
+        if prices_complete
+        else None
+    )
 
     # STEP 11: RETURN THE COMPLETE BUDGET
 
@@ -205,6 +238,12 @@ def calculate_crop_budget(db, crop_name, land_size):
         ),
 
         "missing_prices": missing_prices,
+
+        "missing_price_inputs": missing_price_inputs,
+
+        "priced_inputs": len(inputs) - missing_prices,
+
+        "total_inputs": len(inputs),
 
         "prices_complete": prices_complete
 

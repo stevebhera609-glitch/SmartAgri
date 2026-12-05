@@ -1,7 +1,9 @@
+from datetime import datetime
+
+
 def get_crop_health_guidance(symptoms, severity):
     """
     Provides preliminary guidance based on reported symptoms.
-
     This is not a confirmed disease diagnosis.
     """
 
@@ -13,9 +15,7 @@ def get_crop_health_guidance(symptoms, severity):
     )
 
     if any(word in symptoms_lower for word in [
-        "yellow leaves",
-        "yellowing",
-        "yellow"
+        "yellow leaves", "yellowing", "yellow"
     ]):
         guidance = (
             "Yellowing leaves may be associated with nutrient deficiencies, "
@@ -25,10 +25,7 @@ def get_crop_health_guidance(symptoms, severity):
         )
 
     elif any(word in symptoms_lower for word in [
-        "spots",
-        "brown spots",
-        "black spots",
-        "lesions"
+        "spots", "brown spots", "black spots", "lesions"
     ]):
         guidance = (
             "Leaf spots may indicate a fungal or bacterial problem. "
@@ -37,9 +34,7 @@ def get_crop_health_guidance(symptoms, severity):
         )
 
     elif any(word in symptoms_lower for word in [
-        "wilting",
-        "wilt",
-        "drooping"
+        "wilting", "wilt", "drooping"
     ]):
         guidance = (
             "Wilting may result from water stress, root damage or disease. "
@@ -48,11 +43,7 @@ def get_crop_health_guidance(symptoms, severity):
         )
 
     elif any(word in symptoms_lower for word in [
-        "insects",
-        "pests",
-        "worms",
-        "caterpillars",
-        "eaten leaves"
+        "insects", "pests", "worms", "caterpillars", "eaten leaves"
     ]):
         guidance = (
             "Inspect the crop for visible insects, larvae and feeding damage. "
@@ -61,9 +52,7 @@ def get_crop_health_guidance(symptoms, severity):
         )
 
     elif any(word in symptoms_lower for word in [
-        "stunted",
-        "slow growth",
-        "not growing"
+        "stunted", "slow growth", "not growing"
     ]):
         guidance = (
             "Poor growth may be associated with soil fertility, water stress, "
@@ -132,10 +121,10 @@ def save_crop_health_report(
 
 def get_crop_health_reports(db):
     """
-    Retrieves crop health reports, newest first.
+    Retrieves farmer crop health reports, newest first.
     """
 
-    reports = db.execute("""
+    return db.execute("""
         SELECT
             crop_health_reports.*,
             farmers.full_name AS farmer_name,
@@ -149,17 +138,14 @@ def get_crop_health_reports(db):
         ORDER BY crop_health_reports.created_at DESC
     """).fetchall()
 
-    return reports
 
 def identify_symptom_categories(symptoms):
     """
-    Identifies broad symptom categories from farmer reports.
-    A report can belong to more than one category.
+    Identifies broad symptom categories.
+    One report can belong to multiple categories.
     """
 
     symptoms = symptoms.lower()
-
-    categories = []
 
     symptom_groups = {
         "Leaf yellowing": [
@@ -196,6 +182,8 @@ def identify_symptom_categories(symptoms):
         ]
     }
 
+    categories = []
+
     for category, keywords in symptom_groups.items():
 
         if any(keyword in symptoms for keyword in keywords):
@@ -206,17 +194,20 @@ def identify_symptom_categories(symptoms):
 
 def detect_crop_outbreaks(db, minimum_farmers=3, days=14):
     """
-    Detects potential crop health outbreaks.
+    Identifies potential crop health clusters.
 
-    An alert requires:
-    - At least three different farmers.
+    Detection requires:
+    - Multiple different registered farmers.
     - The same crop.
     - The same recorded location.
-    - A shared symptom category.
+    - At least one shared symptom category.
     - Reports within the selected time window.
 
-    This identifies suspicious patterns, not confirmed outbreaks.
+    Alerts indicate possible patterns, not confirmed outbreaks.
     """
+
+    minimum_farmers = max(2, int(minimum_farmers))
+    days = max(1, int(days))
 
     reports = db.execute("""
         SELECT
@@ -232,10 +223,16 @@ def detect_crop_outbreaks(db, minimum_farmers=3, days=14):
         WHERE farmer_id IS NOT NULL
           AND datetime(created_at) >= datetime('now', ?)
 
-        ORDER BY created_at DESC
+        ORDER BY datetime(created_at) DESC
     """, (f"-{days} days",)).fetchall()
 
     outbreak_groups = {}
+
+    severity_order = {
+        "Low": 1,
+        "Moderate": 2,
+        "High": 3
+    }
 
     for report in reports:
 
@@ -246,8 +243,8 @@ def detect_crop_outbreaks(db, minimum_farmers=3, days=14):
         if not categories:
             continue
 
-        crop = report["crop_name"].strip().lower()
-        location = report["location"].strip().lower()
+        crop = " ".join(report["crop_name"].lower().split())
+        location = " ".join(report["location"].lower().split())
 
         for category in categories:
 
@@ -261,6 +258,7 @@ def detect_crop_outbreaks(db, minimum_farmers=3, days=14):
                     "symptom_category": category,
                     "farmer_ids": set(),
                     "report_count": 0,
+                    "first_report": report["created_at"],
                     "latest_report": report["created_at"],
                     "severity": "Low"
                 }
@@ -270,20 +268,11 @@ def detect_crop_outbreaks(db, minimum_farmers=3, days=14):
             group["farmer_ids"].add(report["farmer_id"])
             group["report_count"] += 1
 
-            severity_order = {
-                "Low": 1,
-                "Moderate": 2,
-                "High": 3
-            }
-
-            current_severity = group["severity"]
-            reported_severity = report["severity"]
-
             if (
-                severity_order.get(reported_severity, 0)
-                > severity_order.get(current_severity, 0)
+                severity_order.get(report["severity"], 0)
+                > severity_order.get(group["severity"], 0)
             ):
-                group["severity"] = reported_severity
+                group["severity"] = report["severity"]
 
     alerts = []
 
@@ -291,20 +280,57 @@ def detect_crop_outbreaks(db, minimum_farmers=3, days=14):
 
         farmer_count = len(group["farmer_ids"])
 
-        if farmer_count >= minimum_farmers:
+        if farmer_count < minimum_farmers:
+            continue
 
-            group["farmer_count"] = farmer_count
+        group["farmer_count"] = farmer_count
 
-            group["warning"] = (
-                "Potential crop health outbreak detected. "
-                "Similar symptoms have been reported by "
-                "multiple farmers in this location."
+        # Determine investigation priority.
+        if group["severity"] == "High" or farmer_count >= 5:
+
+            group["priority"] = "Urgent review"
+
+            group["response_action"] = (
+                "Arrange an urgent agricultural extension inspection. "
+                "Investigate the affected farms and establish whether "
+                "the symptoms have a common cause."
             )
 
-            alerts.append(group)
+        elif group["severity"] == "Moderate" or farmer_count >= 4:
+
+            group["priority"] = "Prompt review"
+
+            group["response_action"] = (
+                "Arrange an agricultural inspection promptly. "
+                "Check whether the symptoms are spreading to nearby farms."
+            )
+
+        else:
+
+            group["priority"] = "Monitor"
+
+            group["response_action"] = (
+                "Continue monitoring reports and arrange an inspection "
+                "if additional farmers report similar symptoms."
+            )
+
+        group["warning"] = (
+            f"Similar crop symptoms have been reported by "
+            f"{farmer_count} different farmers in this location "
+            f"within the last {days} days. This is a potential "
+            f"crop health cluster, not a confirmed outbreak."
+        )
+
+        group["monitoring_period_days"] = days
+
+        # Sets are useful internally but are not needed by the template.
+        group.pop("farmer_ids")
+
+        alerts.append(group)
 
     alerts.sort(
         key=lambda alert: (
+            severity_order.get(alert["severity"], 0),
             alert["farmer_count"],
             alert["report_count"]
         ),

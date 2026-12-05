@@ -1,150 +1,131 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <title>SmartAgri - Weather Intelligence</title>
-
-    <link rel="stylesheet"
-          href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        .weather-note { background: #fff8df; border-left: 4px solid #d49b18; padding: 12px 16px; margin: 16px 0; }
+        .outlook-table { width: 100%; border-collapse: collapse; margin-top: 14px; }
+        .outlook-table th, .outlook-table td { border: 1px solid #ddd; padding: 10px; text-align: left; vertical-align: top; }
+        .outlook-table th { background: #eef5ed; }
+        .outlook-table ul { margin: 0; padding-left: 18px; }
+        .table-wrap { overflow-x: auto; }
+    </style>
 </head>
-
 <body>
+<header>
+    <h1>SmartAgri</h1>
+    <p>Weather Intelligence</p>
+</header>
 
-    <header>
-        <h1>SmartAgri</h1>
-        <p>Weather Intelligence</p>
-    </header>
+<main class="container">
+    <h2>Agricultural Weather Monitoring</h2>
+    <p>Monitor current conditions, short-range forecasts and a six-month seasonal outlook to support agricultural planning.</p>
 
-    <main class="container">
+    <form method="POST">
+        <label for="location">Enter your location</label>
+        <input type="text" id="location" name="location"
+               placeholder="e.g. Harare, Zimbabwe" value="{{ location }}" required>
+        <button type="submit">Check Weather</button>
+    </form>
 
-        <h2>Agricultural Weather Monitoring</h2>
+    {% if error %}
+        <div class="error">{{ error }}</div>
+    {% endif %}
 
-        <p>
-            Monitor current weather conditions and three-day forecasts
-            to support agricultural planning.
-        </p>
+    {% if weather_data %}
+        <section>
+            <h2>{{ weather_data.location }}</h2>
+            <h3>Current Conditions</h3>
+            <p>Condition: {{ weather_data.current.condition }}</p>
+            <p>Temperature: {{ weather_data.current.temperature }} &deg;C</p>
+            <p>Humidity: {{ weather_data.current.humidity }} %</p>
+            <p>Rainfall: {{ weather_data.current.precipitation }} mm</p>
+            <p>Wind speed: {{ weather_data.current.wind_speed }} km/h</p>
+        </section>
 
-        <form method="POST">
-
-            <label for="location">Enter your location</label>
-
-            <input
-                type="text"
-                id="location"
-                name="location"
-                placeholder="e.g. Harare, Zimbabwe"
-                value="{{ location }}"
-                required
-            >
-
-            <button type="submit">Check Weather</button>
-
-        </form>
-
-        {% if error %}
-            <div class="error">
-                {{ error }}
-            </div>
-        {% endif %}
-
-        {% if weather_data %}
-
-            <section>
-
-                <h2>{{ weather_data.location }}</h2>
-
-                <h3>Current Conditions</h3>
-
-                <p>
-                    Condition:
-                    {{ weather_data.current.condition }}
-                </p>
-
-                <p>
-                    Temperature:
-                    {{ weather_data.current.temperature }} °C
-                </p>
-
-                <p>
-                    Humidity:
-                    {{ weather_data.current.humidity }} %
-                </p>
-
-                <p>
-                    Rainfall:
-                    {{ weather_data.current.precipitation }} mm
-                </p>
-
-                <p>
-                    Wind speed:
-                    {{ weather_data.current.wind_speed }} km/h
-                </p>
-
-            </section>
-
-            <section>
-
-                <h3>Three-Day Forecast</h3>
-
+        <section>
+            <h3>Three-Day Forecast</h3>
+            <div class="table-wrap">
                 <table>
-
                     <thead>
-                        <tr>
-                            <th>Date</th>
-                            <th>Minimum Temperature</th>
-                            <th>Maximum Temperature</th>
-                            <th>Rainfall</th>
-                            <th>Rain Probability</th>
-                        </tr>
+                        <tr><th>Date</th><th>Minimum Temperature</th><th>Maximum Temperature</th><th>Rainfall</th><th>Rain Probability</th></tr>
                     </thead>
-
                     <tbody>
-
-                        {% for day in weather_data.daily %}
-
-                            <tr>
-                                <td>{{ day.date }}</td>
-                                <td>{{ day.min_temperature }} °C</td>
-                                <td>{{ day.max_temperature }} °C</td>
-                                <td>{{ day.rainfall }} mm</td>
-                                <td>{{ day.rain_probability }} %</td>
-                            </tr>
-
-                        {% endfor %}
-
+                    {% for day in weather_data.daily %}
+                        <tr>
+                            <td>{{ day.date }}</td>
+                            <td>{{ day.min_temperature }} &deg;C</td>
+                            <td>{{ day.max_temperature }} &deg;C</td>
+                            <td>{{ day.rainfall }} mm</td>
+                            <td>{{ day.rain_probability }} %</td>
+                        </tr>
+                    {% endfor %}
                     </tbody>
-
                 </table>
+            </div>
+        </section>
 
-            </section>
+        <section>
+            <h3>Six-Month Agricultural Weather Outlook</h3>
+            <div class="weather-note">
+                <strong>Important:</strong> This is a long-range seasonal model outlook, not a day-by-day weather forecast.
+                Monthly values and anomalies are estimates from an ensemble model and can change as new forecasts are issued.
+                Use the outlook for broad planning only; use short-range forecasts and field observations for planting,
+                spraying and harvesting decisions.
+            </div>
 
-            <section>
+            {% if weather_data.seasonal_outlook %}
+                <div class="table-wrap">
+                    <table class="outlook-table">
+                        <thead>
+                            <tr>
+                                <th>Month</th>
+                                <th>Expected Monthly Rainfall</th>
+                                <th>Rainfall Compared With Normal</th>
+                                <th>Average Temperature</th>
+                                <th>Temperature Compared With Normal</th>
+                                <th>Agricultural Guidance</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        {% for month in weather_data.seasonal_outlook %}
+                            <tr>
+                                <td>{{ month.month }}</td>
+                                <td>{% if month.rainfall is not none %}{{ month.rainfall }} mm{% else %}Unavailable{% endif %}</td>
+                                <td>
+                                    {{ month.rainfall_trend }}
+                                    {% if month.rainfall_anomaly is not none %}<br><small>Anomaly: {{ month.rainfall_anomaly }} mm</small>{% endif %}
+                                </td>
+                                <td>{% if month.temperature is not none %}{{ month.temperature }} &deg;C{% else %}Unavailable{% endif %}</td>
+                                <td>
+                                    {{ month.temperature_trend }}
+                                    {% if month.temperature_anomaly is not none %}<br><small>Anomaly: {{ month.temperature_anomaly }} &deg;C</small>{% endif %}
+                                </td>
+                                <td><ul>{% for item in month.advice %}<li>{{ item }}</li>{% endfor %}</ul></td>
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                <p><small>Seasonal source: {{ weather_data.seasonal_source }}. Forecast generated: {{ weather_data.retrieved_at }}</small></p>
+            {% elif weather_data.seasonal_error %}
+                <div class="error">{{ weather_data.seasonal_error }}</div>
+            {% endif %}
+        </section>
 
-                <h3>SmartAgri Farming Advice</h3>
+        <section>
+            <h3>Short-Range SmartAgri Farming Advice</h3>
+            {% for item in weather_data.advice %}<p>{{ item }}</p>{% endfor %}
+        </section>
 
-                {% for item in weather_data.advice %}
-                    <p>{{ item }}</p>
-                {% endfor %}
+        <p><small>Short-range source: {{ weather_data.source }} | Forecast updated: {{ weather_data.forecast_updated_at }}</small></p>
+    {% endif %}
 
-            </section>
-
-            <p>
-                <small>
-                    Source: {{ weather_data.source }} |
-                    Forecast updated: {{ weather_data.forecast_updated_at }}
-                </small>
-            </p>
-
-        {% endif %}
-
-        <br>
-
-        <a href="/">Return to Dashboard</a>
-
-    </main>
-
+    <br>
+    <a href="/">Return to Dashboard</a>
+</main>
 </body>
 </html>
