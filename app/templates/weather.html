@@ -36,6 +36,17 @@
     {% endif %}
 
     {% if weather_data %}
+
+    {% if weather_data.stale %}
+    <div class="weather-note" style="background:#fff0f0; border-left:4px solid #c62828;">
+        <strong>STALE WEATHER DATA</strong>
+        <p>{{ weather_data.stale_warning }}</p>
+        <p>
+            Last successful retrieval:
+            {{ weather_data.retrieved_at }}
+        </p>
+    </div>
+{% endif %}
         <section>
             <h2>{{ weather_data.location }}</h2>
             <h3>Current Conditions</h3>
