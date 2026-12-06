@@ -1,3 +1,6 @@
+import logging
+
+logger = logging.getLogger(__name__)
 import requests
 from datetime import datetime, timezone
 
@@ -237,7 +240,11 @@ def get_weather(location):
 
     except requests.exceptions.Timeout:
         return {"success": False, "error": "The weather service took too long to respond."}
-    except requests.exceptions.RequestException:
-        return {"success": False, "error": "Unable to connect to the weather service. Please try again."}
+    except requests.exceptions.RequestException as error:
+        logger.exception("WEATHER API CONNECTION FAILURE: %s", error)
+        return {
+        "success": False,
+        "error": "Unable to connect to the weather service. Please try again."
+    }
     except (KeyError, TypeError, ValueError, IndexError):
         return {"success": False, "error": "The weather service returned unexpected data."}
