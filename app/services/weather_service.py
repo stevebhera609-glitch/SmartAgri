@@ -1,3 +1,4 @@
+import time
 import logging
 
 logger = logging.getLogger(__name__)
@@ -9,6 +10,10 @@ GEOCODING_URL = "https://geocoding-api.open-meteo.com/v1/search"
 WEATHER_URL = "https://api.open-meteo.com/v1/forecast"
 SEASONAL_URL = "https://seasonal-api.open-meteo.com/v1/seasonal"
 
+# Weather response cache
+WEATHER_CACHE = {}
+WEATHER_CACHE_TTL = 900  # 15 minutes
+WEATHER_ERROR_CACHE_TTL = 45  # 45 seconds
 
 def get_weather_condition(code):
     conditions = {
@@ -143,7 +148,7 @@ def generate_farming_advice(current, daily):
     return advice
 
 
-def get_weather(location):
+def _fetch_weather(location):
     if not location or not location.strip():
         return {"success": False, "error": "Please enter a location."}
 
@@ -248,3 +253,36 @@ def get_weather(location):
     }
     except (KeyError, TypeError, ValueError, IndexError):
         return {"success": False, "error": "The weather service returned unexpected data."}
+def get_weather(location):
+    if not location or not location.strip():
+        return {
+            "success": False,
+            "error": "Please enter a location."
+        }
+
+    cache_key = location.strip().casefold()
+    current_time = time.monotonic()
+
+    cached = WEATHER_CACHE.get(cache_key)
+
+    if cached:
+        result, saved_time = cached
+
+        ttl = (
+            WEATHER_CACHE_TTL
+            if result.get("success")
+            else WEATHER_ERROR_CACHE_TTL
+        )
+
+        if current_time - saved_time < ttl:
+            print(f"WEATHER CACHE HIT: {location}")
+            return result
+
+    print(f"WEATHER API REQUEST: {location}")
+    result = _fetch_weather(location)
+
+
+    WEATHER_CACHE[cache_key] = (result, time.monotonic())
+
+    return result
+
